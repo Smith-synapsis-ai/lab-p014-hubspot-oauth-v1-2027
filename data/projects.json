@@ -1147,7 +1147,8 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-16",
-      "note": "HubSpot's own library for its command-line tools. The call is behind its OAuth account type (`lib/oauth.ts`)."
+      "note": "Calls v1 for accounts set up with the `oauth2` method only (`constants/auth.ts:7`). This is HubSpot's library for its command-line tools; accounts set up with a personal access key do not use this call, as far as we read. It does not mean that the HubSpot CLI as a whole stops working.",
+      "limit": "oauth2 accounts only"
     },
     {
       "id": "n8n",

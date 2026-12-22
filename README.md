@@ -56,7 +56,7 @@ We read the code of 55 projects: calls v1 49, moved 5, not affected 1. next-auth
 | [HubSpot/hubspot-api-ruby](https://github.com/HubSpot/hubspot-api-ruby) | 127 | Calls v1 | token, token info, revoke | hubspot-api-client 20.1.0: v1 |
 | [hubspot-net/HubSpot.NET](https://github.com/hubspot-net/HubSpot.NET) | 116 | Calls v1 | token | HubSpot.NET 0.8.14: v1 |
 | [belong-inc/go-hubspot](https://github.com/belong-inc/go-hubspot) | 53 | Calls v1 | token | github.com/belong-inc/go-hubspot v0.11.0: v1 |
-| [HubSpot/hubspot-local-dev-lib](https://github.com/HubSpot/hubspot-local-dev-lib) | 22 | Calls v1 | token | @hubspot/local-dev-lib 5.17.0: v1 |
+| [HubSpot/hubspot-local-dev-lib](https://github.com/HubSpot/hubspot-local-dev-lib) | 22 | Calls v1 | token (oauth2 accounts only) | @hubspot/local-dev-lib 5.17.0: v1 |
 
 ### Connectors and integration tools
 

@@ -53,7 +53,7 @@ def row(p: dict) -> str:
     name = p["repo"].removeprefix("https://").removeprefix("codeberg.org/").removeprefix("wordpress.org/plugins/")
     if p["id"] in ("next-auth-v4", "authjs-core"):
         name += " (next-auth 4)" if p["id"] == "next-auth-v4" else " (@auth/core)"
-    return f"| [{name}]({url}) | {size(p)} | {STATUS[p['status']]} | {which(p)} | {released(p)} |"
+    return f"| [{name}]({url}) | {size(p)} | {STATUS[p['status']]} | {which(p)}{' (' + p['limit'] + ')' if p.get('limit') else ''} | {released(p)} |"
 
 
 def section(data: dict) -> str:

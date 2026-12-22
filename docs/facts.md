@@ -66,6 +66,8 @@ Eight requests, all with made-up values. No real app, account or token was used.
 | `POST /oauth/2026-09/token/introspect`, same values | 200 `{"active":false}` |
 | `POST /oauth/2026-03/token/introspect`, without `client_id` and `client_secret` | 400 `{"status":"error","message":"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token","correlationId":"…"}` |
 
+The form of the answer can change what a user reads. In [our runs against a stand-in](../repro/py/README.md), social-auth-core shows "Authentication configuration is invalid." (status 500) when the refused v1 token call has an `error` field, and "The authentication provider rejected the request." (status 502) when it has none. The page of django-allauth was the same in both cases.
+
 ## How much code has the old URL in it
 
 GitHub code search, 22 December 2026, 23:26 to 23:38 UTC. These are files, not projects: copies, forks, documentation and vendored libraries are included. We looked at the first page of results only.
