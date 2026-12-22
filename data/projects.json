@@ -1,0 +1,2057 @@
+{
+  "as_of": "2026-12-22T23:40Z",
+  "read_window": "2026-12-22T23:25Z to 23:40Z",
+  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). Not a complete list.",
+  "statuses": {
+    "calls-v1": "Code at HEAD calls at least one HubSpot v1 OAuth endpoint.",
+    "moved": "Code at HEAD calls the v3 or a dated (2026-03, 2026-09) endpoint and no v1 endpoint.",
+    "not-affected": "A v1 URL is there, but only in documentation or in a sample that the project itself does not run.",
+    "unclear": "We could not tell from the code."
+  },
+  "projects": [
+    {
+      "id": "better-auth",
+      "repo": "better-auth/better-auth",
+      "kind": "login-library",
+      "stars": 31182,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts",
+          "line": 69,
+          "sha": "7da22ade25493792f550ff343969f021d97ee5ec",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts",
+          "line": 106,
+          "sha": "7da22ade25493792f550ff343969f021d97ee5ec",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "better-auth",
+          "version": "1.7.31",
+          "date": "2026-12-18",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Login needs both calls: code exchange, then the profile lookup. There is no built-in HubSpot social provider; this is the `hubspot()` helper of the generic OAuth plugin."
+    },
+    {
+      "id": "authjs-core",
+      "repo": "nextauthjs/next-auth",
+      "kind": "login-library",
+      "stars": 28386,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/core/src/providers/hubspot.ts",
+          "line": 91,
+          "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/core/src/providers/hubspot.ts",
+          "line": 93,
+          "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@auth/core",
+          "version": "0.41.3",
+          "date": "2026-07-20",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-07-22",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Read on branch `main`. The README says Auth.js is now part of Better Auth."
+    },
+    {
+      "id": "next-auth-v4",
+      "repo": "nextauthjs/next-auth",
+      "kind": "login-library",
+      "stars": 28386,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/next-auth/src/providers/hubspot.ts",
+          "line": 16,
+          "sha": "d857eec560fb99c8b18d3b22a2693b849a62d1c3",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/next-auth/src/providers/hubspot.ts",
+          "line": 17,
+          "sha": "d857eec560fb99c8b18d3b22a2693b849a62d1c3",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "next-auth",
+          "version": "4.24.15",
+          "date": "2026-07-20",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-07-20",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Read on branch `v4`."
+    },
+    {
+      "id": "django-allauth",
+      "repo": "https://codeberg.org/allauth/django-allauth",
+      "kind": "login-library",
+      "stars": 10391,
+      "archived": false,
+      "files": [
+        {
+          "path": "allauth/socialaccount/providers/hubspot/views.py",
+          "line": 21,
+          "sha": "da2b45e92797f35a383deb960a33390d29a4a961",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://codeberg.org/allauth/django-allauth/src/commit/da2b45e92797f35a383deb960a33390d29a4a961/allauth/socialaccount/providers/hubspot/views.py#L21"
+        },
+        {
+          "path": "allauth/socialaccount/providers/hubspot/views.py",
+          "line": 22,
+          "sha": "da2b45e92797f35a383deb960a33390d29a4a961",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET",
+          "url": "https://codeberg.org/allauth/django-allauth/src/commit/da2b45e92797f35a383deb960a33390d29a4a961/allauth/socialaccount/providers/hubspot/views.py#L22"
+        }
+      ],
+      "published": [
+        {
+          "registry": "PyPI",
+          "package": "django-allauth",
+          "version": "65.23.3",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Read at Codeberg, the project's home; the stars are from the GitHub mirror."
+    },
+    {
+      "id": "goth",
+      "repo": "markbates/goth",
+      "kind": "login-library",
+      "stars": 6630,
+      "archived": false,
+      "files": [
+        {
+          "path": "providers/hubspot/hubspot.go",
+          "line": 19,
+          "sha": "9c7a2826a6e2a481a2947b6746ab454d0f82a565",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "providers/hubspot/hubspot.go",
+          "line": 23,
+          "sha": "9c7a2826a6e2a481a2947b6746ab454d0f82a565",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Go",
+          "package": "github.com/markbates/goth",
+          "version": "v1.82.0",
+          "date": "2025-08-18",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-02-11",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Go."
+    },
+    {
+      "id": "openiddict",
+      "repo": "openiddict/openiddict-core",
+      "kind": "login-library",
+      "stars": 5316,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/OpenIddict.Client.WebIntegration/OpenIddictClientWebIntegrationProviders.xml",
+          "line": 1238,
+          "sha": "8293c428d1e1b193148fc8ced297ff318f4025d6",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/OpenIddict.Client.WebIntegration/OpenIddictClientWebIntegrationHandlers.cs",
+          "line": 1102,
+          "sha": "8293c428d1e1b193148fc8ced297ff318f4025d6",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "NuGet",
+          "package": "OpenIddict.Client.WebIntegration",
+          "version": "7.10.1",
+          "date": "2026-12-03",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Login needs both calls: code exchange, then the profile lookup. .NET."
+    },
+    {
+      "id": "aspnet-security-oauth-hubspot",
+      "repo": "aspnet-contrib/AspNet.Security.OAuth.Providers",
+      "kind": "login-library",
+      "stars": 2503,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/AspNet.Security.OAuth.HubSpot/HubSpotAuthenticationDefaults.cs",
+          "line": 42,
+          "sha": "49f67433a5930c8f6a8fb2515fd9203dd17baf99",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/AspNet.Security.OAuth.HubSpot/HubSpotAuthenticationDefaults.cs",
+          "line": 47,
+          "sha": "49f67433a5930c8f6a8fb2515fd9203dd17baf99",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "NuGet",
+          "package": "AspNet.Security.OAuth.HubSpot",
+          "version": "11.0.1",
+          "date": "2026-12-17",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-18",
+      "note": "Login needs both calls: code exchange, then the profile lookup. .NET."
+    },
+    {
+      "id": "social-core",
+      "repo": "python-social-auth/social-core",
+      "kind": "login-library",
+      "stars": 930,
+      "archived": false,
+      "files": [
+        {
+          "path": "social_core/backends/hubspot.py",
+          "line": 22,
+          "sha": "fff5df0e98f00d518f4e483c28a0198459bd082c",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "social_core/backends/hubspot.py",
+          "line": 23,
+          "sha": "fff5df0e98f00d518f4e483c28a0198459bd082c",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "PyPI",
+          "package": "social-auth-core",
+          "version": "7.4.0",
+          "date": "2026-12-10",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-21",
+      "note": "Login needs both calls: code exchange, then the profile lookup. An open pull request touches this backend's user identifiers, not the endpoints."
+    },
+    {
+      "id": "socialite-hubspot",
+      "repo": "SocialiteProviders/Providers",
+      "kind": "login-library",
+      "stars": 581,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/HubSpot/Provider.php",
+          "line": 26,
+          "sha": "dae054ee511423ba7c86eaccaa47d686137ead81",
+          "url_called": "https://api.hubapi.com/oauth/2026-03/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/HubSpot/Provider.php",
+          "line": 34,
+          "sha": "dae054ee511423ba7c86eaccaa47d686137ead81",
+          "url_called": "https://api.hubapi.com/oauth/2026-03/token/introspect",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Packagist",
+          "package": "socialiteproviders/hubspot",
+          "version": "4.1.3",
+          "date": "2026-08-29",
+          "ships_v1": false
+        }
+      ],
+      "status": "moved",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Laravel. A good example to copy: it also refuses a token for which HubSpot answers `active: false`."
+    },
+    {
+      "id": "omniauth-hubspot-chamaeleonidae",
+      "repo": "chamaeleonidae/omniauth-hubspot",
+      "kind": "login-library",
+      "stars": 18,
+      "archived": false,
+      "files": [
+        {
+          "path": "lib/omniauth/strategies/hubspot.rb",
+          "line": 13,
+          "sha": "8c0c43131876e9f932097621c8b10073681aa9d4",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "lib/omniauth/strategies/hubspot.rb",
+          "line": 40,
+          "sha": "8c0c43131876e9f932097621c8b10073681aa9d4",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2025-02-06",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Ruby. This repository is not what RubyGems ships as omniauth-hubspot: that gem (0.1.1, 2014, from another repository) uses an older flow with no v1 URL in it."
+    },
+    {
+      "id": "helpscout-oauth2-hubspot",
+      "repo": "helpscout/oauth2-hubspot",
+      "kind": "login-library",
+      "stars": 5,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/Provider/HubSpot.php",
+          "line": 32,
+          "sha": "fc45abfe9bcc0f9789d5c2856a3bb20b01b2bfee",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/Provider/HubSpot.php",
+          "line": 37,
+          "sha": "fc45abfe9bcc0f9789d5c2856a3bb20b01b2bfee",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Packagist",
+          "package": "helpscout/oauth2-hubspot",
+          "version": "0.2.2",
+          "date": "2024-03-14",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2024-03-14",
+      "note": "Login needs both calls: code exchange, then the profile lookup. PHP, for league/oauth2-client. The /oauth/v1 base URL is on line 11."
+    },
+    {
+      "id": "flipbox-oauth2-hubspot",
+      "repo": "flipbox/oauth2-hubspot",
+      "kind": "login-library",
+      "stars": 3,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/Provider/HubSpot.php",
+          "line": 47,
+          "sha": "4e7def2ee4505dfc206cfa1969fa7ed2b2f89af8",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/Provider/HubSpot.php",
+          "line": 55,
+          "sha": "4e7def2ee4505dfc206cfa1969fa7ed2b2f89af8",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Packagist",
+          "package": "flipboxdigital/oauth2-hubspot",
+          "version": "1.0.1",
+          "date": "2018-07-09",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2018-07-09",
+      "note": "Login needs both calls: code exchange, then the profile lookup. PHP, for league/oauth2-client. No commit since 2018."
+    },
+    {
+      "id": "passport-hubspot-oauth2",
+      "repo": "blendo-app/passport-hubspot",
+      "kind": "login-library",
+      "stars": 2,
+      "archived": false,
+      "files": [
+        {
+          "path": "strategy.js",
+          "line": 8,
+          "sha": "6a5233ba3127abd3cb2e2ca13b75ffabf13ac265",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "strategy.js",
+          "line": 33,
+          "sha": "6a5233ba3127abd3cb2e2ca13b75ffabf13ac265",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "passport-hubspot-oauth2.0",
+          "version": "1.0.2",
+          "date": "2017-02-02",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2018-12-14",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Node. The npm version has the token call only; the profile call is in the repository."
+    },
+    {
+      "id": "omniauth-hubspot-berk",
+      "repo": "berk/omniauth-hubspot",
+      "kind": "login-library",
+      "stars": 1,
+      "archived": false,
+      "files": [
+        {
+          "path": "lib/omniauth/strategies/hub_spot.rb",
+          "line": 16,
+          "sha": "bdda736d2d3fea1d55a23d6f15c7f78bba4b4705",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "lib/omniauth/strategies/hub_spot.rb",
+          "line": 42,
+          "sha": "bdda736d2d3fea1d55a23d6f15c7f78bba4b4705",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2017-03-08",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Ruby. No commit since 2017."
+    },
+    {
+      "id": "passport-hubspot-auth",
+      "repo": "jnbarlow/passport-hubspot-auth",
+      "kind": "login-library",
+      "stars": 1,
+      "archived": false,
+      "files": [
+        {
+          "path": "lib/passport-hubspot-oauth/oauth2.js",
+          "line": 59,
+          "sha": "de39259c0e8470ffc27b7f7f6663f4f67065d204",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "lib/passport-hubspot-oauth/oauth2.js",
+          "line": 106,
+          "sha": "de39259c0e8470ffc27b7f7f6663f4f67065d204",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "passport-hubspot-auth",
+          "version": "1.0.5",
+          "date": "2022-12-09",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2022-12-09",
+      "note": "Login needs both calls: code exchange, then the profile lookup. Node."
+    },
+    {
+      "id": "adespresso-oauth2-hubspot",
+      "repo": "hootsuite/oauth2-hubspot",
+      "kind": "login-library",
+      "stars": 0,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/Provider/HubSpot.php",
+          "line": 32,
+          "sha": "057d45068a7e89c4ae120b2fbeff182292cf1b14",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/Provider/HubSpot.php",
+          "line": 37,
+          "sha": "057d45068a7e89c4ae120b2fbeff182292cf1b14",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Packagist",
+          "package": "adespresso/oauth2-hubspot",
+          "version": "v0.1",
+          "date": "2018-05-08",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2018-05-08",
+      "note": "Login needs both calls: code exchange, then the profile lookup. PHP, for league/oauth2-client. No commit since 2018."
+    },
+    {
+      "id": "ueberauth-hubspot",
+      "repo": "grain-team/ueberauth_hubspot",
+      "kind": "login-library",
+      "stars": 0,
+      "archived": false,
+      "files": [
+        {
+          "path": "lib/ueberauth/strategy/hubspot.ex",
+          "line": 131,
+          "sha": "36b6cd16ce3528c53707cca3e03ad5d80b2b7b92",
+          "url_called": "https://api.hubapi.com/oauth/2026-03/token/introspect",
+          "method": "POST"
+        },
+        {
+          "path": "lib/ueberauth/strategy/hubspot/oauth.ex",
+          "line": 15,
+          "sha": "36b6cd16ce3528c53707cca3e03ad5d80b2b7b92",
+          "url_called": "https://api.hubapi.com/oauth/2026-03/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Hex",
+          "package": "ueberauth_hubspot",
+          "version": "0.1.0",
+          "date": "2023-04-24",
+          "ships_v1": true
+        }
+      ],
+      "status": "moved",
+      "issue_or_pr": [],
+      "last_commit": "2026-05-22",
+      "note": "Elixir. Moved in the repository, but the version on Hex (0.1.0, 2023) still calls v1."
+    },
+    {
+      "id": "hubspot-api-python",
+      "repo": "HubSpot/hubspot-api-python",
+      "kind": "sdk",
+      "stars": 437,
+      "archived": false,
+      "files": [
+        {
+          "path": "hubspot/oauth/api/tokens_api.py",
+          "line": 171,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "hubspot/oauth/api/access_tokens_api.py",
+          "line": 139,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "hubspot/oauth/api/refresh_tokens_api.py",
+          "line": 137,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        },
+        {
+          "path": "hubspot/oauth/api/refresh_tokens_api.py",
+          "line": 258,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "hubspot/oauth/v3/api/advanced_api.py",
+          "line": 203,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        },
+        {
+          "path": "hubspot/oauth/v3/api/advanced_api.py",
+          "line": 346,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/introspect",
+          "method": "POST"
+        },
+        {
+          "path": "hubspot/oauth/v3/api/advanced_api.py",
+          "line": 487,
+          "sha": "b5b6c114ec02644443409c70cb732e00ec4b0a92",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/revoke",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "PyPI",
+          "package": "hubspot-api-client",
+          "version": "13.0.0",
+          "date": "2026-11-02",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-python/issues/496",
+          "state": "open",
+          "title": "Migrate from the OAuth v1 API to the latest date-based versioned API"
+        },
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-python/pull/502",
+          "state": "closed",
+          "title": "Add OAuth v3 client"
+        }
+      ],
+      "last_commit": "2026-10-28",
+      "note": "Ships both clients: the v1 client is still there, and an `oauth/v3` client (token, introspect, revoke) is published too. Code that uses the v1 client has to switch. The README example (line 51) still uses v1."
+    },
+    {
+      "id": "hubspot-api-nodejs",
+      "repo": "HubSpot/hubspot-api-nodejs",
+      "kind": "sdk",
+      "stars": 400,
+      "archived": false,
+      "files": [
+        {
+          "path": "codegen/oauth/apis/TokensApi.ts",
+          "line": 40,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "codegen/oauth/apis/AccessTokensApi.ts",
+          "line": 33,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "codegen/oauth/apis/RefreshTokensApi.ts",
+          "line": 33,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        },
+        {
+          "path": "codegen/oauth/apis/RefreshTokensApi.ts",
+          "line": 65,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "codegen/oauth/v3/apis/AdvancedApi.ts",
+          "line": 51,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        },
+        {
+          "path": "codegen/oauth/v3/apis/AdvancedApi.ts",
+          "line": 148,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/introspect",
+          "method": "POST"
+        },
+        {
+          "path": "codegen/oauth/v3/apis/AdvancedApi.ts",
+          "line": 217,
+          "sha": "568703577905e19a0c2708e1beb06bdc016feb9e",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/revoke",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@hubspot/api-client",
+          "version": "14.1.3",
+          "date": "2026-11-02",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-nodejs/issues/690",
+          "state": "open",
+          "title": "Migrate from the OAuth v1 API to the latest date-based versioned API"
+        },
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-nodejs/pull/702",
+          "state": "closed",
+          "title": "Add oauth v3 client"
+        },
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-nodejs/pull/703",
+          "state": "closed",
+          "title": "Deprecate oauth v1 token APIs"
+        }
+      ],
+      "last_commit": "2026-10-30",
+      "note": "Ships both clients: the v1 client is still there, and an `oauth/v3` client (token, introspect, revoke) is published too. Code that uses the v1 client has to switch. v1 is marked @deprecated in the code (`src/discovery/oauth/OauthDiscovery.ts`), but the README example (line 366) still uses it."
+    },
+    {
+      "id": "hubspot-php",
+      "repo": "HubSpot/hubspot-php",
+      "kind": "sdk",
+      "stars": 369,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/Endpoints/OAuth2.php",
+          "line": 37,
+          "sha": "2d37f7edce728851f78e1012d448abd3f42201dc",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/Endpoints/OAuth2.php",
+          "line": 63,
+          "sha": "2d37f7edce728851f78e1012d448abd3f42201dc",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/Endpoints/OAuth2.php",
+          "line": 77,
+          "sha": "2d37f7edce728851f78e1012d448abd3f42201dc",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "src/Endpoints/OAuth2.php",
+          "line": 91,
+          "sha": "2d37f7edce728851f78e1012d448abd3f42201dc",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "src/Endpoints/OAuth2.php",
+          "line": 105,
+          "sha": "2d37f7edce728851f78e1012d448abd3f42201dc",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Packagist",
+          "package": "hubspot/hubspot-php",
+          "version": "5.5.0",
+          "date": "2025-06-26",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2025-06-26",
+      "note": "Older PHP client. The /oauth/v1 base URL is on line 11."
+    },
+    {
+      "id": "hubspot-api-php",
+      "repo": "HubSpot/hubspot-api-php",
+      "kind": "sdk",
+      "stars": 241,
+      "archived": false,
+      "files": [
+        {
+          "path": "codegen/Oauth/Api/TokensApi.php",
+          "line": 380,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "codegen/Oauth/Api/AccessTokensApi.php",
+          "line": 336,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "codegen/Oauth/Api/RefreshTokensApi.php",
+          "line": 283,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        },
+        {
+          "path": "codegen/Oauth/Api/RefreshTokensApi.php",
+          "line": 562,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "codegen/Oauth/V3/Api/AdvancedApi.php",
+          "line": 397,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        },
+        {
+          "path": "codegen/Oauth/V3/Api/AdvancedApi.php",
+          "line": 702,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/introspect",
+          "method": "POST"
+        },
+        {
+          "path": "codegen/Oauth/V3/Api/AdvancedApi.php",
+          "line": 944,
+          "sha": "bf2a661f3843ae86f4972a17202d369d971061f7",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/revoke",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Packagist",
+          "package": "hubspot/api-client",
+          "version": "15.1.0",
+          "date": "2026-10-30",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-php/issues/617",
+          "state": "open",
+          "title": "Add support for auth date-based versioned API"
+        },
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-php/pull/636",
+          "state": "closed",
+          "title": "Add OAuth v3 discovery and deprecate OAuth v1"
+        }
+      ],
+      "last_commit": "2026-10-30",
+      "note": "Ships both clients: the v1 client is still there, and an `oauth/v3` client (token, introspect, revoke) is published too. Code that uses the v1 client has to switch. v1 is marked @deprecated in `lib/Discovery/Oauth/Discovery.php`."
+    },
+    {
+      "id": "hubspot-ruby",
+      "repo": "HubspotCommunity/hubspot-ruby",
+      "kind": "sdk",
+      "stars": 193,
+      "archived": false,
+      "files": [
+        {
+          "path": "lib/hubspot/oauth.rb",
+          "line": 29,
+          "sha": "8eb0a64dd0c14c79e631e81bfdc169583e775a46",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "RubyGems",
+          "package": "hubspot-ruby",
+          "version": "0.9.0",
+          "date": "2019-12-12",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2019-05-04",
+      "note": "Community Ruby client."
+    },
+    {
+      "id": "hubspot3",
+      "repo": "jpetrucciani/hubspot3",
+      "kind": "sdk",
+      "stars": 146,
+      "archived": false,
+      "files": [
+        {
+          "path": "hubspot3/oauth2.py",
+          "line": 11,
+          "sha": "37a12eea9e08fe8effa60c8f117b5bf9416b00a4",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "hubspot3/oauth2.py",
+          "line": 105,
+          "sha": "37a12eea9e08fe8effa60c8f117b5bf9416b00a4",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "PyPI",
+          "package": "hubspot3",
+          "version": "3.2.56",
+          "date": "2025-03-28",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2025-03-28",
+      "note": "Community Python client. The path is built from OAUTH2_API_VERSION = \"1\"."
+    },
+    {
+      "id": "hubspot-api-ruby",
+      "repo": "HubSpot/hubspot-api-ruby",
+      "kind": "sdk",
+      "stars": 127,
+      "archived": false,
+      "files": [
+        {
+          "path": "lib/hubspot/codegen/oauth/api/tokens_api.rb",
+          "line": 57,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "lib/hubspot/codegen/oauth/api/access_tokens_api.rb",
+          "line": 47,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "lib/hubspot/codegen/oauth/api/refresh_tokens_api.rb",
+          "line": 47,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        },
+        {
+          "path": "lib/hubspot/codegen/oauth/api/refresh_tokens_api.rb",
+          "line": 110,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "lib/hubspot/codegen/oauth/v3/api/advanced_api.rb",
+          "line": 68,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        },
+        {
+          "path": "lib/hubspot/codegen/oauth/v3/api/advanced_api.rb",
+          "line": 149,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/introspect",
+          "method": "POST"
+        },
+        {
+          "path": "lib/hubspot/codegen/oauth/v3/api/advanced_api.rb",
+          "line": 223,
+          "sha": "fafd0f6d4dc0b940f0f8ec3133610898c2f94481",
+          "url_called": "https://api.hubapi.com/oauth/v3/token/revoke",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "RubyGems",
+          "package": "hubspot-api-client",
+          "version": "20.1.0",
+          "date": "2026-11-02",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-ruby/issues/438",
+          "state": "open",
+          "title": "Migrate from the OAuth v1 API to the latest date-based versioned API"
+        },
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-ruby/pull/443",
+          "state": "closed",
+          "title": "Add OAuth v3 client"
+        }
+      ],
+      "last_commit": "2026-11-02",
+      "note": "Ships both clients: the v1 client is still there, and an `oauth/v3` client (token, introspect, revoke) is published too. Code that uses the v1 client has to switch."
+    },
+    {
+      "id": "hubspot-net",
+      "repo": "hubspot-net/HubSpot.NET",
+      "kind": "sdk",
+      "stars": 116,
+      "archived": false,
+      "files": [
+        {
+          "path": "HubSpot.NET/Api/OAuth/HubSpotOAuthApi.cs",
+          "line": 20,
+          "sha": "5a4f64607c9b0d71d00b55e5b85b0e7a61ef2afe",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "NuGet",
+          "package": "HubSpot.NET",
+          "version": "0.8.14",
+          "date": null,
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2020-10-09",
+      "note": "Community .NET client. NuGet shows the package as unlisted."
+    },
+    {
+      "id": "go-hubspot",
+      "repo": "belong-inc/go-hubspot",
+      "kind": "sdk",
+      "stars": 53,
+      "archived": false,
+      "files": [
+        {
+          "path": "oauth.go",
+          "line": 15,
+          "sha": "f469ec90ec7c54f9713768bd6e6f62bababd7e91",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "Go",
+          "package": "github.com/belong-inc/go-hubspot",
+          "version": "v0.11.0",
+          "date": "2026-05-26",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-05-26",
+      "note": "Community Go client."
+    },
+    {
+      "id": "hubspot-local-dev-lib",
+      "repo": "HubSpot/hubspot-local-dev-lib",
+      "kind": "sdk",
+      "stars": 22,
+      "archived": false,
+      "files": [
+        {
+          "path": "models/OAuth2Manager.ts",
+          "line": 67,
+          "sha": "15230c810e45f64138d43e11e5689cf7f4a8b917",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@hubspot/local-dev-lib",
+          "version": "5.17.0",
+          "date": "2026-12-15",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-16",
+      "note": "HubSpot's own library for its command-line tools. The call is behind its OAuth account type (`lib/oauth.ts`)."
+    },
+    {
+      "id": "n8n",
+      "repo": "n8n-io/n8n",
+      "kind": "connector",
+      "stars": 214993,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/nodes-base/credentials/HubspotOAuth2Api.credentials.ts",
+          "line": 46,
+          "sha": "0922c166d87344f19a0c7553e13e17f0257ca838",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/nodes-base/credentials/HubspotDeveloperApi.credentials.ts",
+          "line": 44,
+          "sha": "0922c166d87344f19a0c7553e13e17f0257ca838",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "n8n-nodes-base",
+          "version": "3.7.4",
+          "date": "2026-12-18",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/n8n-io/n8n/issues/31768",
+          "state": "closed",
+          "title": "future breaking change in HubSpot OAuth token endpoints"
+        }
+      ],
+      "last_commit": "2026-12-22",
+      "note": "Token URL only. A member of the project wrote on 4 June 2026 that the credentials will be updated."
+    },
+    {
+      "id": "posthog",
+      "repo": "PostHog/posthog",
+      "kind": "connector",
+      "stars": 41734,
+      "archived": false,
+      "files": [
+        {
+          "path": "posthog/models/integration/oauth.py",
+          "line": 772,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "posthog/models/integration/oauth.py",
+          "line": 773,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "products/warehouse_sources/sources/hubspot/auth.py",
+          "line": 138,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "products/warehouse_sources/sources/hubspot/auth.py",
+          "line": 190,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "products/warehouse_sources/sources/hubspot/auth.py",
+          "line": 224,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "products/warehouse_sources/sources/hubspot/auth.py",
+          "line": 248,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "services/credentials-service/src/providers/hubspot.ts",
+          "line": 51,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "services/credentials-service/src/providers/hubspot.ts",
+          "line": 61,
+          "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-09",
+      "note": "Token and token-info calls, in three places."
+    },
+    {
+      "id": "tooljet",
+      "repo": "ToolJet/ToolJet",
+      "kind": "connector",
+      "stars": 41404,
+      "archived": false,
+      "files": [
+        {
+          "path": "marketplace/plugins/hubspot/lib/index.ts",
+          "line": 45,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "marketplace/plugins/hubspot/lib/index.ts",
+          "line": 147,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "marketplace/plugins/hubspot/lib/manifest.json",
+          "line": 37,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Token URL only. Two open pull requests about token refresh work in the same plugin; we did not read whether they change the URL."
+    },
+    {
+      "id": "sim",
+      "repo": "simstudioai/sim",
+      "kind": "connector",
+      "stars": 30342,
+      "archived": false,
+      "files": [
+        {
+          "path": "apps/sim/lib/auth/connectors/providers.ts",
+          "line": 1182,
+          "sha": "5a88a04bc0a55c2f81c1c6ef01206372484fc80c",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "apps/sim/lib/auth/connectors/providers.ts",
+          "line": 1183,
+          "sha": "5a88a04bc0a55c2f81c1c6ef01206372484fc80c",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "apps/sim/lib/auth/connectors/providers.ts",
+          "line": 1192,
+          "sha": "5a88a04bc0a55c2f81c1c6ef01206372484fc80c",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "apps/sim/lib/auth/connectors/managed-oauth.ts",
+          "line": 1073,
+          "sha": "5a88a04bc0a55c2f81c1c6ef01206372484fc80c",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "apps/sim/lib/oauth/refresh.server.ts",
+          "line": 540,
+          "sha": "5a88a04bc0a55c2f81c1c6ef01206372484fc80c",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Token and token-info calls."
+    },
+    {
+      "id": "activepieces",
+      "repo": "activepieces/activepieces",
+      "kind": "connector",
+      "stars": 26251,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/pieces/community/hubspot/src/lib/auth.ts",
+          "line": 20,
+          "sha": "0ab0b9b60c192f4836015909c97d9fcf9d940cf7",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@activepieces/piece-hubspot",
+          "version": "0.16.1",
+          "date": "2026-12-18",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Token URL only."
+    },
+    {
+      "id": "airbyte",
+      "repo": "airbytehq/airbyte",
+      "kind": "connector",
+      "stars": 22558,
+      "archived": false,
+      "files": [
+        {
+          "path": "airbyte-integrations/connectors/source-hubspot/manifest.yaml",
+          "line": 21,
+          "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "airbyte-integrations/connectors/source-hubspot/manifest.yaml",
+          "line": 3668,
+          "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "airbyte-integrations/connectors/source-hubspot/components.py",
+          "line": 793,
+          "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "airbyte-integrations/connectors/destination-hubspot/src/main/resources/manifest.yaml",
+          "line": 9,
+          "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "airbyte-integrations/connectors/destination-hubspot/src/main/kotlin/HubSpotBeanFactory.kt",
+          "line": 62,
+          "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/airbytehq/airbyte/pull/73315",
+          "state": "open",
+          "title": "fix(source-hubspot): migrate OAuth token endpoint to /oauth/2026-03/token"
+        }
+      ],
+      "last_commit": "2026-12-22",
+      "note": "Source and destination connectors, token URL only. The open pull request covers the source."
+    },
+    {
+      "id": "windmill",
+      "repo": "windmill-labs/windmill",
+      "kind": "connector",
+      "stars": 19209,
+      "archived": false,
+      "files": [
+        {
+          "path": "backend/oauth_connect.json",
+          "line": 694,
+          "sha": "dd4337e84394f3b81f2ad564f77cc2d00df3ca52",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-21",
+      "note": "Token URL only. The HubSpot entry was added in October 2026."
+    },
+    {
+      "id": "corsair",
+      "repo": "corsairdev/corsair",
+      "kind": "connector",
+      "stars": 15561,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/hubspot/index.ts",
+          "line": 639,
+          "sha": "acc65c5e2b5ce9bc857d3f1f1a02318ba5684411",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/hubspot/webhooks/oauth-tenant-link.ts",
+          "line": 18,
+          "sha": "acc65c5e2b5ce9bc857d3f1f1a02318ba5684411",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@corsair-dev/hubspot",
+          "version": "0.1.10",
+          "date": "2026-12-07",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-23",
+      "note": "Token and token-info calls."
+    },
+    {
+      "id": "nango",
+      "repo": "NangoHQ/nango",
+      "kind": "connector",
+      "stars": 13536,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/providers/providers.yaml",
+          "line": 25346,
+          "sha": "128fefa0a1ba0563fff7bfc39856b03ef36ecb2e",
+          "url_called": "https://api.hubapi.com/oauth/2026-09/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/server/lib/hooks/connection/providers/hubspot/pre-connection-deletion.ts",
+          "line": 32,
+          "sha": "128fefa0a1ba0563fff7bfc39856b03ef36ecb2e",
+          "url_called": "https://api.hubapi.com/oauth/2026-09/token/revoke",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "moved",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/NangoHQ/nango/issues/7664",
+          "state": "closed",
+          "title": "HubSpot provider uses the v1 OAuth endpoints: new Marketplace listings need 2026-03 now, and v1 stops working 2027-02-16"
+        },
+        {
+          "url": "https://github.com/NangoHQ/nango/pull/7925",
+          "state": "closed",
+          "title": "feat(integrations): migrate hubspot token and revocation endpoints"
+        }
+      ],
+      "last_commit": "2026-12-22",
+      "note": "Moved to the 2026-09 version. Some documentation examples still show the v1 URL."
+    },
+    {
+      "id": "pipedream",
+      "repo": "PipedreamHQ/pipedream",
+      "kind": "connector",
+      "stars": 11814,
+      "archived": false,
+      "files": [
+        {
+          "path": "components/hubspot/actions/get-user-details/get-user-details.mjs",
+          "line": 30,
+          "sha": "0241cc942c3ae807a6383fe31b340bf2d46268e6",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-17",
+      "note": "One action (Get User Details) reads the token info from v1. The sign-in itself runs on Pipedream's servers, which we cannot read."
+    },
+    {
+      "id": "agent-native",
+      "repo": "BuilderIO/agent-native",
+      "kind": "connector",
+      "stars": 7888,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/core/src/server/workspace-provider-oauth.ts",
+          "line": 1673,
+          "sha": "6160b757a0e35e6dce8fc4a6320c1f84e71453e8",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Token-info call only, in the part we read (`packages/core/src/server`)."
+    },
+    {
+      "id": "airweave",
+      "repo": "airweave-ai/airweave",
+      "kind": "connector",
+      "stars": 6541,
+      "archived": true,
+      "files": [
+        {
+          "path": "backend/airweave/platform/auth/yaml/prd.integrations.yaml",
+          "line": 158,
+          "sha": "1ebe1af2dbfb90f3334410721e69997e4f02b320",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "backend/airweave/platform/auth/yaml/self-hosted.integrations.yaml",
+          "line": 163,
+          "sha": "1ebe1af2dbfb90f3334410721e69997e4f02b320",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-06-05",
+      "note": "Token URL only. The repository is archived."
+    },
+    {
+      "id": "probo",
+      "repo": "getprobo/probo",
+      "kind": "connector",
+      "stars": 1608,
+      "archived": false,
+      "files": [
+        {
+          "path": "pkg/connectorprotocol/provider/hubspot.go",
+          "line": 39,
+          "sha": "6608f94b25f420bf997e7fbb0b407e4008d56956",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Token URL only."
+    },
+    {
+      "id": "bytechef",
+      "repo": "bytechefhq/bytechef",
+      "kind": "connector",
+      "stars": 1073,
+      "archived": false,
+      "files": [
+        {
+          "path": "server/libs/modules/components/hubspot/src/main/java/com/bytechef/component/hubspot/connection/HubspotConnection.java",
+          "line": 219,
+          "sha": "ac262c73db19d3a4eeca3e36ae54841baa00d436",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "server/libs/modules/components/hubspot/src/main/java/com/bytechef/component/hubspot/connection/HubspotConnection.java",
+          "line": 220,
+          "sha": "ac262c73db19d3a4eeca3e36ae54841baa00d436",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-23",
+      "note": "Token URL only."
+    },
+    {
+      "id": "dify-official-plugins",
+      "repo": "langgenius/dify-official-plugins",
+      "kind": "connector",
+      "stars": 645,
+      "archived": false,
+      "files": [
+        {
+          "path": "tools/hubspot/provider/hubspot.py",
+          "line": 14,
+          "sha": "33c307d07dbe574f19a974f3d5974cbc15937afe",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Token URL only (used on lines 65 and 86)."
+    },
+    {
+      "id": "amp-connectors",
+      "repo": "amp-labs/connectors",
+      "kind": "connector",
+      "stars": 84,
+      "archived": false,
+      "files": [
+        {
+          "path": "providers/hubspot.go",
+          "line": 30,
+          "sha": "8b6fe1da84618722f128c4c112c3bbc1f17a6677",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/amp-labs/connectors/pull/3608",
+          "state": "open",
+          "title": "feat(hubspot): use 2026-03 OAuth token endpoint"
+        }
+      ],
+      "last_commit": "2026-12-22",
+      "note": "Token URL only."
+    },
+    {
+      "id": "tap-hubspot",
+      "repo": "singer-io/tap-hubspot",
+      "kind": "connector",
+      "stars": 53,
+      "archived": false,
+      "files": [
+        {
+          "path": "tap_hubspot/__init__.py",
+          "line": 312,
+          "sha": "4ffe97f1d6de85b79b709b9b793f5e45de6bd324",
+          "url_called": "https://api.hubapi.com/oauth/2026-03/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "PyPI",
+          "package": "tap-hubspot",
+          "version": "4.5.0",
+          "date": "2026-07-15",
+          "ships_v1": false
+        }
+      ],
+      "status": "moved",
+      "issue_or_pr": [],
+      "last_commit": "2026-11-26",
+      "note": "Token URL only."
+    },
+    {
+      "id": "apron-auth",
+      "repo": "mozilla-ai/apron-auth",
+      "kind": "connector",
+      "stars": 4,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/apron_auth/providers/hubspot.py",
+          "line": 77,
+          "sha": "95639ff5c21a4398631a22463f6cc6787b5de5e7",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/apron_auth/providers/hubspot.py",
+          "line": 78,
+          "sha": "95639ff5c21a4398631a22463f6cc6787b5de5e7",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        },
+        {
+          "path": "src/apron_auth/providers/hubspot.py",
+          "line": 84,
+          "sha": "95639ff5c21a4398631a22463f6cc6787b5de5e7",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [
+        {
+          "registry": "PyPI",
+          "package": "apron-auth",
+          "version": "0.25.0",
+          "date": "2026-12-16",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-16",
+      "note": "Token, token-info and revoke calls."
+    },
+    {
+      "id": "cf7-hubspot",
+      "repo": "https://wordpress.org/plugins/cf7-hubspot",
+      "kind": "connector",
+      "stars": null,
+      "archived": false,
+      "active_installs": 5000,
+      "files": [
+        {
+          "path": "api/api.php",
+          "line": 69,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/cf7-hubspot/trunk/api/api.php#L69"
+        },
+        {
+          "path": "api/api.php",
+          "line": 103,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/cf7-hubspot/trunk/api/api.php#L103"
+        },
+        {
+          "path": "api/api.php",
+          "line": 117,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE",
+          "url": "https://plugins.trac.wordpress.org/browser/cf7-hubspot/trunk/api/api.php#L117"
+        }
+      ],
+      "published": [
+        {
+          "registry": "WordPress.org",
+          "package": "cf7-hubspot",
+          "version": "1.4.6",
+          "date": "2026-12-14",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-14",
+      "note": "Integration for HubSpot and Contact Form 7, WPForms, Elementor, Ninja Forms. Token and revoke calls."
+    },
+    {
+      "id": "makewebbetter-hubspot-for-woocommerce",
+      "repo": "https://wordpress.org/plugins/makewebbetter-hubspot-for-woocommerce",
+      "kind": "connector",
+      "stars": null,
+      "archived": false,
+      "active_installs": 6000,
+      "files": [
+        {
+          "path": "includes/class-hubwooconnectionmananager.php",
+          "line": 88,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/makewebbetter-hubspot-for-woocommerce/trunk/includes/class-hubwooconnectionmananager.php#L88"
+        },
+        {
+          "path": "includes/class-hubwooconnectionmananager.php",
+          "line": 148,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/makewebbetter-hubspot-for-woocommerce/trunk/includes/class-hubwooconnectionmananager.php#L148"
+        },
+        {
+          "path": "includes/class-hubwooconnectionmananager.php",
+          "line": 244,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET",
+          "url": "https://plugins.trac.wordpress.org/browser/makewebbetter-hubspot-for-woocommerce/trunk/includes/class-hubwooconnectionmananager.php#L244"
+        }
+      ],
+      "published": [
+        {
+          "registry": "WordPress.org",
+          "package": "makewebbetter-hubspot-for-woocommerce",
+          "version": "1.6.8",
+          "date": "2026-09-03",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-09-03",
+      "note": "MWB HubSpot for WooCommerce. Token and token-info calls."
+    },
+    {
+      "id": "wordpress-popup",
+      "repo": "https://wordpress.org/plugins/wordpress-popup",
+      "kind": "connector",
+      "stars": null,
+      "archived": false,
+      "active_installs": 80000,
+      "files": [
+        {
+          "path": "inc/providers/hubspot/hustle-hubspot-api.php",
+          "line": 418,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET",
+          "url": "https://plugins.trac.wordpress.org/browser/wordpress-popup/trunk/inc/providers/hubspot/hustle-hubspot-api.php#L418"
+        }
+      ],
+      "published": [
+        {
+          "registry": "WordPress.org",
+          "package": "wordpress-popup",
+          "version": "7.8.14.7",
+          "date": "2026-12-09",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-09",
+      "note": "Hustle. Token-info call. We did not find where this plugin exchanges the code. HubSpot is one of its many providers."
+    },
+    {
+      "id": "wp-fusion-lite",
+      "repo": "https://wordpress.org/plugins/wp-fusion-lite",
+      "kind": "connector",
+      "stars": null,
+      "archived": false,
+      "active_installs": 4000,
+      "files": [
+        {
+          "path": "includes/crms/hubspot/class-hubspot.php",
+          "line": 449,
+          "sha": "svn trunk read 2026-12-22",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/wp-fusion-lite/trunk/includes/crms/hubspot/class-hubspot.php#L449"
+        }
+      ],
+      "published": [
+        {
+          "registry": "WordPress.org",
+          "package": "wp-fusion-lite",
+          "version": "3.48.3",
+          "date": "2026-11-20",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-11-20",
+      "note": "WP Fusion Lite. Token call."
+    },
+    {
+      "id": "linkwarden",
+      "repo": "linkwarden/linkwarden",
+      "kind": "other",
+      "stars": 20756,
+      "archived": false,
+      "files": [
+        {
+          "path": "apps/web/lib/api/authProviders.ts",
+          "line": 994,
+          "sha": "df7b309f7459cc996e2df457135634b36b39262a",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "apps/web/lib/api/authProviders.ts",
+          "line": 999,
+          "sha": "df7b309f7459cc996e2df457135634b36b39262a",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Bookmark app with an optional HubSpot login; it carries its own copy of the provider, so a fix in the login library would not reach it."
+    },
+    {
+      "id": "storj",
+      "repo": "storj/storj",
+      "kind": "other",
+      "stars": 3285,
+      "archived": false,
+      "files": [
+        {
+          "path": "satellite/analytics/hubspot.go",
+          "line": 30,
+          "sha": "6ad8dc6f80c0783892bdefa057f938fbbf180cb2",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-22",
+      "note": "Default value of a setting: an operator can change the URL without a new release."
+    },
+    {
+      "id": "goauth",
+      "repo": "grokify/goauth",
+      "kind": "other",
+      "stars": 75,
+      "archived": false,
+      "files": [
+        {
+          "path": "endpoints/data.go",
+          "line": 59,
+          "sha": "27b364c43f958b60f222066af87a01befd59d611",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-11-30",
+      "note": "A list of OAuth endpoints for Go programs; the constant is used in `endpoints/endpoints.go:61`."
+    },
+    {
+      "id": "apps-script-oauth2-sample",
+      "repo": "googleworkspace/apps-script-oauth2",
+      "kind": "sample",
+      "stars": 1762,
+      "archived": false,
+      "files": [
+        {
+          "path": "samples/HubSpot.gs",
+          "line": 46,
+          "sha": "12b6d6b30a7c80e72ecb736f1318941323574a4c",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "not-affected",
+      "issue_or_pr": [],
+      "last_commit": "2025-11-18",
+      "note": "The library itself has no HubSpot URL in it. This is a sample for people to copy: scripts copied from it do call v1."
+    },
+    {
+      "id": "oauth-quickstart-nodejs",
+      "repo": "HubSpot/oauth-quickstart-nodejs",
+      "kind": "sample",
+      "stars": 109,
+      "archived": false,
+      "files": [
+        {
+          "path": "index.js",
+          "line": 118,
+          "sha": "01d1b9a8c6e8144bc51edc6af0bcf2155831bda2",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "moved",
+      "issue_or_pr": [],
+      "last_commit": "2026-01-29",
+      "note": "HubSpot's own example app, moved to v3 (not to a dated version)."
+    },
+    {
+      "id": "oauth-quickstart-python",
+      "repo": "HubSpot/oauth-quickstart-python",
+      "kind": "sample",
+      "stars": 15,
+      "archived": false,
+      "files": [
+        {
+          "path": "quickstart/quickstart.py",
+          "line": 41,
+          "sha": "022fbfd082915279449fec75f88788489b5b478f",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2022-08-29",
+      "note": "HubSpot's own example app; the README repeats the v1 URL on line 95."
+    }
+  ]
+}
