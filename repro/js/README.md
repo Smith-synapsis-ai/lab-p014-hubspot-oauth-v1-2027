@@ -75,7 +75,7 @@ You do not have to wait for a release: [`variants/options-override.mjs`](variant
 
 ## Better Auth
 
-Better Auth has no built-in HubSpot provider, but its generic OAuth plugin has a `hubspot()` helper, and that helper calls the same two v1 endpoints. We ran `better-auth` 1.7.31 (npm's `latest` on 22 December 2026) through its own request handler, with its memory database, against the same stand-in: the [`repro-js` workflow](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/workflows/repro-js.yml) (node 22.23.5; dependencies pinned in [`package-lock.json`](better-auth/package-lock.json)). The files are in [`better-auth/`](better-auth/).
+Better Auth has no built-in HubSpot provider, but its generic OAuth plugin has a `hubspot()` helper, and that helper calls the same two v1 endpoints. We ran `better-auth` 1.7.31 (npm's `latest` on 22 December 2026) through its own request handler, with its memory database, against the same stand-in: [run 51203074162](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51203074162), 22 December 2026, 23:58 UTC, 15 of 15 Better Auth jobs as described (node 22.23.5; dependencies pinned in [`package-lock.json`](better-auth/package-lock.json)). The files are in [`better-auth/`](better-auth/).
 
 | Configuration | v1 answers | What happens | Where the user lands |
 |---|---|---|---|
