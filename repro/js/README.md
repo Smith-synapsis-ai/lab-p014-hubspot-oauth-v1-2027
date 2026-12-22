@@ -11,6 +11,8 @@ Both were npm's `latest` on 22 December 2026. `next-auth` 5.0.0-beta.32 depends 
 
 ## Results
 
+Run of 22 December 2026, 23:29 UTC, 22 of 22 jobs as described: [run 51197938105](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51197938105) (node 22.23.5, `oauth4webapi` 3.8.9, `openid-client` 5.7.1).
+
 A green job means that the sign-in ended as [`expect.json`](expect.json) says, also where that is a failed sign-in.
 
 ### The packages as published
