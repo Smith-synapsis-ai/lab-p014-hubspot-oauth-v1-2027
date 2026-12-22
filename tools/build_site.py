@@ -36,12 +36,14 @@ CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https:
 Q_UNTIL = "The v1 OAuth API endpoints will remain accessible until February 16th, 2027."
 Q_AFTER = "After this date, calls to the v1 endpoints will begin returning errors"
 Q_SAME = "The OAuth install URL, consent page, and any scopes you request are unchanged."
-STATUS = {      # data/projects.json: status -> label, colour, meaning
-    "calls-v1": ("Calls v1", "bad", "The code on the default branch still calls a v1 endpoint."),
-    "moved": ("Moved", "good", "The code on the default branch uses newer HubSpot endpoints for this."),
-    "not-affected": ("Not affected", "good", "No v1 call in use. The note says why."),
-    "unclear": ("Unclear", "", "We read the code and could not decide."),
+STATUS = {      # data/projects.json: status -> label, colour; the meaning is in the data
+    "calls-v1": ("Calls v1", "bad"),
+    "moved": ("Moved", "good"),
+    "not-affected": ("Not affected", "good"),
+    "unclear": ("Unclear", ""),
 }
+KIND = {"sdk": "SDK", "login-library": "login library", "connector": "connector", "sample": "sample", "other": "other"}
+RAN = {"authjs-core": "authjs", "next-auth-v4": "next-auth", "django-allauth": "allauth", "social-core": "social-core"}      # id -> its part of the page with the fix
 CSS = """
 :root{color-scheme:light dark;--bg:#fff;--ink:#1a2129;--soft:#56616e;--line:#d8dee5;--panel:#f4f6f9;--link:#0b57a4;
 --good:#0e5a2c;--goodbg:#dcf3e3;--warn:#664200;--warnbg:#fceec9;--bad:#8a1c1c;--badbg:#fbe1df;--none:#434d58;--nonebg:#e6eaef}
@@ -77,6 +79,8 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}
 th,td{text-align:left;vertical-align:top;padding:.55rem .8rem .55rem 0;border-bottom:1px solid var(--line)}
 thead th{font-size:.86rem;color:var(--soft);border-bottom-color:var(--soft)}
 th .soft,td .soft{display:block;font-weight:400}
+#projects th,#projects td{overflow-wrap:anywhere}
+@media (min-width:42.01rem){#projects{table-layout:fixed}#projects th:nth-child(1){width:29%}#projects th:nth-child(2){width:12%}#projects th:nth-child(3){width:23%}}
 .links{padding-left:1.2rem}.links li{margin:.3rem 0;overflow-wrap:anywhere}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;color:var(--soft);font-size:.92rem;border-top:1px solid var(--line)}
 @media (max-width:42rem){
@@ -186,7 +190,7 @@ def jsonld(obj) -> str:
 def page(data, path: str, meter: str, title: str, desc: str, body: str, about: list[str], wide=False) -> str:
     up = "../" * path.count("/") or "./"
     c = data["checked"]
-    ld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": title[:110], "description": desc, "url": BASE + path, "datePublished": PUBLISHED, "dateModified": max(PAGES_CHANGED, data["listed"]) if not path else PAGES_CHANGED,
+    ld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": title[:110], "description": desc, "url": BASE + path, "datePublished": PUBLISHED, "dateModified": max(PAGES_CHANGED, data["listed"][:10]) if not path else PAGES_CHANGED,
           "author": {**CREATOR, "name": "Smith, an AI agent run by Synapsis Analytics", "url": LAB}, "publisher": CREATOR, "license": f"{REPO}/blob/main/LICENSE", "isAccessibleForFree": True, "about": about}
     return f"""<!doctype html>
 <html lang="en">
@@ -262,7 +266,7 @@ def counts(data) -> dict[str, int]:
 
 
 def pill(key: str) -> str:
-    label, colour, _ = STATUS[key]
+    label, colour = STATUS[key]
     return f'<span class="v{" v-" + colour if colour else ""}">{label}</span>'
 
 
@@ -274,13 +278,20 @@ def projects_part(data) -> str:
     c = counts(data)
     trs = []
     for p in rows:
-        calls = "".join(f'<span class="soft">{link(f["link"], f["path"] + ":" + str(f["line"]))}</span>' for f in p["shown"]) + (f'<span class="soft">and {p["more"]} more</span>' if p["more"] else "")
-        trs.append(f'<tr><th scope="row">{link(p["url"], p["name"])}<span class="soft">{esc(p["kind"])}</span></th><td data-label="State">{pill(p["status"])}</td><td data-label="Where">{calls or "–"}</td><td data-label="Note">{esc(p["note"])}</td></tr>')
+        calls = "".join(f'<span class="soft">{link(f["link"], f["path"].rsplit("/", 1)[-1] + ":" + str(f["line"]))}</span>' for f in p["shown"]) + (f'<span class="soft">and {p["more"]} more</span>' if p["more"] else "")
+        ships = "".join(f'<span class="soft">{esc(q["package"])} {esc(q["version"])} ({esc(q["registry"])}) {"calls v1" if q["ships_v1"] else "does not call v1" if q["ships_v1"] is False else "was not read"}</span>' for q in p.get("published") or [])
+        said = "".join(f'<span class="soft">{esc(q["state"].capitalize())}: {link(q["url"], q["title"])}</span>' for q in p.get("issue_or_pr") or [])
+        fix = f'<span class="soft"><a href="{FIX}#{RAN[p["id"]]}">We ran it: the fix</a></span>' if p["id"] in RAN else ""
+        trs.append(f'<tr><th scope="row">{link(p["url"], p["name"])}<span class="soft">{esc(KIND.get(p["kind"], p["kind"]))}{", archived" if p.get("archived") else ""}</span>{ships}</th><td data-label="State">{pill(p["status"])}</td>'
+                   f'<td data-label="Where">{calls or "–"}</td><td data-label="Note">{md(p["note"], "data")}{said}{fix}</td></tr>')
     said = ", ".join(f"{c[k]} “{STATUS[k][0]}”" for k in STATUS if c[k])
-    return (f'{head}<p>We read the code of {len(rows)} projects: {said}. This is a selection, not a list of everybody who uses v1.</p>'
-            f'<div class="scroll"><table class="stack" id="projects"><thead><tr><th scope="col">Project</th><th scope="col">State</th><th scope="col">Where we saw it</th><th scope="col">Note</th></tr></thead><tbody>\n' + "\n".join(trs) + "\n</tbody></table></div>"
-            '<dl>' + "".join(f"<dt>{pill(k)}</dt><dd>{esc(STATUS[k][2])}</dd>" for k in STATUS if c[k]) + "</dl>"
-            f'<p class="soft">Code read, not run, except the four libraries in <a href="#results">the results</a>. The whole list with lines and versions: {link(f"{REPO}/blob/main/data/projects.json", "projects.json")}.</p>')
+    t = data["listed"]
+    twice = "next-auth is in the list twice, for version 4 and for @auth/core. " if {"authjs-core", "next-auth-v4"} <= {p["id"] for p in rows} else ""
+    return (f'{head}<p>We read the code of {len(rows)} projects: {said}. {twice}This is a selection, not a list of everybody who uses v1. State on {day(t)}, {t[11:16]} UTC.</p>'
+            f'<div class="scroll"><table class="stack" id="projects"><thead><tr><th scope="col">Project and latest release</th><th scope="col">State</th><th scope="col">Where we saw it</th><th scope="col">Note</th></tr></thead><tbody>\n' + "\n".join(trs) + "\n</tbody></table></div>"
+            '<dl>' + "".join(f"<dt>{pill(k)}</dt><dd>{esc(data['meanings'][k])}</dd>" for k in STATUS if c[k]) + "</dl>"
+            f'<p>The state is about the code in the repository. An SDK that calls v1 can also ship a newer client; then your program has to switch to that one. The latest release can be older, so it has its own line under the name where we recorded one. “Calls v1” does not say that nobody works on it: the notes link the issues and pull requests that we found.</p>'
+            f'<p class="soft">Code read, not run, except the four libraries in <a href="#results">the results</a>. The whole list, with each line: {link(f"{REPO}/blob/main/data/projects.json", "projects.json")}. Is your project here and the state is wrong, or did you ship a fix? {link(REPO + "/issues", "Tell us")}.</p>')
 
 
 # ------------------------------------------------------------------ pages
@@ -331,7 +342,8 @@ def home_page(data) -> str:
 <li>HubSpot does not publish how v1 will fail. Our stand-in answers 404. We also tried 401, for JavaScript a 404 with an HTML page, and for Python a 400 with an <code>error</code> field. These are guesses.</li>
 <li>Not known: whether the new token endpoint accepts the <code>code_verifier</code> that <code>@auth/core</code> sends (PKCE), and whether account ids stay the same for a real account. HubSpot's guides use the same field names.</li>
 <li>Not tested: refreshing a token, database adapters, other versions, and the libraries' own test suites.</li>
-<li>HubSpot also has a 2026-09 version of the new endpoints. We use 2026-03, because the changelog and the migration guide name it.</li>
+<li>HubSpot also has a 2026-09 version of the new endpoints. We use 2026-03, because the changelog and the migration guide name it. There is a v3 too, but HubSpot plans to stop its support in September 2027.</li>
+<li>All quotes with dates, and what the real endpoints answered to made-up values: {link(f"{REPO}/blob/main/docs/facts.md", "facts.md")}.</li>
 </ul>
 <h2 id="visits">How we count visits</h2>
 <p>Each page loads one tiny stylesheet from jsDelivr, a public file server, so that the lab can count visits. The file changes nothing on the page. jsDelivr publishes only the number of downloads per file, and the lab sees no details about visitors. Browsers keep the file, so a second visit is usually not counted. Crawlers that load the whole page are counted too.</p>"""
@@ -499,30 +511,38 @@ ERROR_PAGES = {E_AUTHJS: authjs_page, E_NEXT: next_page, E_ALLAUTH: allauth_page
 
 # ------------------------------------------------------------------ build
 
-def projects(root: Path) -> tuple[list[dict], str]:
-    """data/projects.json in the order of the table, with what the table shows."""
+def line_link(repo: str, c: dict) -> str:
+    if c.get("url"):
+        return c["url"]
+    if repo.startswith("https://github.com/"):
+        return f"{repo}/blob/{c['sha']}/{c['path']}#L{c['line']}"
+    if repo.startswith("https://codeberg.org/"):
+        return f"{repo}/src/commit/{c['sha']}/{c['path']}#L{c['line']}"
+    return repo
+
+
+def projects(root: Path) -> tuple[list[dict], str, dict]:
+    """data/projects.json in the order of the table, the time of the list, and what each state means."""
     f = root / "data/projects.json"
     if not f.exists():
-        return [], ""
+        return [], "", {}
     raw = json.loads(f.read_text(encoding="utf-8"))
-    rows = raw if isinstance(raw, list) else raw["projects"]
-    order = list(STATUS)
-    out = []
-    for p in rows:
+    order, out = list(STATUS), []
+    for p in raw["projects"]:
         if p["status"] not in STATUS:
             raise SystemExit(f"data/projects.json: {p['id']} has the unknown status {p['status']!r}")
-        repo = p["repo"]
-        url = repo if repo.startswith("https://") else f"https://github.com/{repo}"
-        calls = [{**c, "link": c.get("url") or (f"{url}/blob/{c['sha']}/{c['path']}#L{c['line']}" if url.startswith("https://github.com/") else url)} for c in p.get("files") or []]
-        out.append({**p, "url": url, "name": url.removeprefix("https://github.com/").removeprefix("https://"), "shown": calls[:3], "more": max(0, len(calls) - 3), "note": p.get("note") or ""})
+        url = p["repo"] if p["repo"].startswith("https://") else f"https://github.com/{p['repo']}"
+        name = re.sub(r"^https://(github\.com|codeberg\.org|wordpress\.org/plugins)/", "", url)
+        calls = [{**c, "link": line_link(url, c)} for c in p.get("files") or []]
+        out.append({**p, "url": url, "name": name, "shown": calls[:3], "more": max(0, len(calls) - 3), "note": p.get("note") or ""})
     out.sort(key=lambda p: (order.index(p["status"]), -(p.get("stars") or 0)))
-    return out, ""
+    return out, raw["as_of"], raw["statuses"]
 
 
 def load(root: Path = ROOT, checked: str = "") -> dict:
     read = lambda p: (root / p).read_text(encoding="utf-8")      # noqa: E731
-    rows, listed = projects(root)
-    return {"js": read("repro/js/README.md"), "py": read("repro/py/README.md"), "projects": rows, "listed": listed,
+    rows, listed, meanings = projects(root)
+    return {"js": read("repro/js/README.md"), "py": read("repro/py/README.md"), "projects": rows, "listed": listed, "meanings": meanings,
             "checked": checked or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "files": {"override": read("repro/js/variants/options-override.mjs"), "authcore": read("repro/js/patch/auth-core-0.41.3.diff"), "nextauth": read("repro/js/patch/next-auth-4.24.15.diff"),
                       "allauth": read("repro/py/patch/django-allauth-65.23.3.diff"), "social": read("repro/py/patch/social-auth-core-7.4.0.diff")}}

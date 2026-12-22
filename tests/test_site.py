@@ -126,7 +126,7 @@ def check_projects(home: str, rows: list[dict]) -> None:
     c = {k: sum(p["status"] == k for p in rows) for k in b.STATUS}
     assert sum(c.values()) == len(rows)
     lead = shown("<main>" + part.split("<div")[0] + "</main>")
-    assert f"code of {len(rows)} projects" in lead
+    assert f"code of {len(rows)} projects" in lead and "None" not in part
     said = {label: int(n) for n, label in re.findall(r"(\d+) “([^”]+)”", lead)}
     assert said == {b.STATUS[k][0]: n for k, n in c.items() if n}
     table = part.split("<tbody>")[1].split("</tbody>")[0]
@@ -142,7 +142,7 @@ def test_project_counts_match_the_data(site):
         assert "List in progress" in pages[""]
         return
     raw = json.loads(f.read_text())
-    check_projects(pages[""], raw if isinstance(raw, list) else raw["projects"])
+    check_projects(pages[""], raw["projects"])
 
 
 def test_the_count_check_can_fail(site):
@@ -151,7 +151,7 @@ def test_the_count_check_can_fail(site):
     if not f.exists():
         pytest.skip("no list yet")
     raw = json.loads(f.read_text())
-    rows = raw if isinstance(raw, list) else raw["projects"]
+    rows = raw["projects"]
     with pytest.raises(AssertionError):
         check_projects(site[0][""], rows + [rows[0]])
 
@@ -177,3 +177,17 @@ def test_conditions_that_the_blind_check_asked_for(site):
     for p in (b.E_SOCIAL, b.E_SETTING):
         assert "one of the texts that you may see, depending on HubSpot's answer" in shown(pages[p]), p
     assert shown(pages[b.FIX]).count("only the built file providers/hubspot.js, not the TypeScript source") == 2
+
+
+def test_quotes_of_hubspot_are_in_the_facts():
+    facts = (ROOT / "docs/facts.md").read_text()
+    for q in (b.Q_UNTIL, b.Q_AFTER, b.Q_SAME):
+        assert q in facts, q
+
+
+def test_each_line_link_names_a_commit(site):
+    pages, _ = site
+    part = pages[""].split('id="projects"')[1].split("</table>")[0]
+    for href in re.findall(r'href="(https://(?:github\.com|codeberg\.org)/[^"]+#L\d+)"', part):
+        assert re.search(r"/(blob|commit)/[0-9a-f]{40}/", href), href
+    assert part.count("We ran it: the fix") == 4
