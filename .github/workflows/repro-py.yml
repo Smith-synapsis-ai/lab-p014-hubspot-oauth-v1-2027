@@ -19,10 +19,11 @@ jobs:
       matrix:
         library: [allauth, social]
         build: [released, patched]
-        mode: [today, gone, gone401, new]
+        mode: [today, gone, gone401, goneerr, new]
         exclude:
           - {build: patched, mode: gone}
           - {build: patched, mode: gone401}
+          - {build: patched, mode: goneerr}
     env:
       LIBRARY: ${{ matrix.library }}
       BUILD: ${{ matrix.build }}

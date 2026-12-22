@@ -3,10 +3,12 @@
 --mode today    the v1 endpoints and the new ones both answer, as on 22 Dec 2026
 --mode gone     no endpoint works: v1 paths and all others get a 404
 --mode gone401  v1 paths get a 401, the rest a 404
+--mode goneerr  v1 paths get a 400 with an `error` field, the rest a 404
 --mode new      the new endpoints answer, v1 paths get a 404
 
 HubSpot's migration guide says v1 calls will return errors after 16 February 2027. It has NOT said which status or
-text. The 404 and the 401 are our choice, and so is their body.
+text. The 404, the 401 and the 400 of `goneerr` are our guesses, and so are their bodies. `goneerr` has the fields and
+the `error` value that v1's token endpoint sent on 22 Dec 2026 for a made-up code (without `correlationId`).
 The good answers have the fields shown in HubSpot's guides (links in ../README.md). The 400 answers and the answer
 {"active": false} are copied from what api.hubapi.com sent on 22 Dec 2026 to made-up values.
 
@@ -57,6 +59,9 @@ def answer(mode, method, path, query, form):
     v1 = path.startswith("/oauth/v1/")
     if v1 and mode == "gone401":
         return 401, {"status": "error", "message": "stand-in: v1 is gone"}
+    if v1 and mode == "goneerr":
+        text = "stand-in: v1 is gone"
+        return 400, {"status": "error", "message": text, "error": "invalid_request", "error_description": text}
     if mode in ("today", "new") and not query:
         if method == "POST" and path == NEW:
             return token(form, new=True)
@@ -107,7 +112,7 @@ def handler(mode, log):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=("today", "gone", "gone401", "new"), required=True)
+    p.add_argument("--mode", choices=("today", "gone", "gone401", "goneerr", "new"), required=True)
     p.add_argument("--cert", required=True)
     p.add_argument("--key", required=True)
     p.add_argument("--log", required=True)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: start.sh today|gone|gone401|new. For a GitHub runner, not for your own computer: it changes /etc/hosts.
+# Usage: start.sh today|gone|gone401|goneerr|new. For a GitHub runner, not for your own computer: it changes /etc/hosts.
 # Sends api.hubapi.com to a stand-in server on this machine, with a throwaway certificate that only Python's
 # `requests` is told to trust. Run it after `pip install`: pip reads REQUESTS_CA_BUNDLE too.
 set -euo pipefail
@@ -27,7 +27,7 @@ for _ in $(seq 20); do
 done
 echo "Stand-in for $host, mode $mode. GET /oauth/v1/access-tokens/{token} answers $code:"
 cat "$RUNNER_TEMP/probe.json"; echo
-case "$mode" in today) want=200 ;; gone401) want=401 ;; *) want=404 ;; esac
+case "$mode" in today) want=200 ;; gone401) want=401 ;; goneerr) want=400 ;; *) want=404 ;; esac
 test "$code" = "$want"
 sudo truncate -s 0 "$log" # forget our own request
 { echo "REQUESTS_CA_BUNDLE=$tls/ca.pem"; echo "REQUEST_LOG=$log"; } >> "$GITHUB_ENV"
