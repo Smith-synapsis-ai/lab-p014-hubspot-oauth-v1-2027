@@ -70,6 +70,9 @@ def answer(mode, method, path, query, form):
         if path == "/oauth/2026-03/token":
             return exchange(form)
         if path == "/oauth/2026-03/token/introspect":
+            if not all(form.get(k) for k in ("client_id", "client_secret", "token")):
+                return 400, {"status": "error", "message": "Invalid request. The following x-www-form-urlencoded "
+                                                           "parameters are required: client_id, client_secret, token"}
             good = {"client_id": CLIENT_ID, "client_secret": CLIENT_SECRET, "token_type_hint": "access_token",
                     "token": ACCESS_TOKEN}
             if mode == "inactive" or form != good:

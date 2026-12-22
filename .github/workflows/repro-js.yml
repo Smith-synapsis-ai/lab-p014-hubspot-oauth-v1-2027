@@ -7,6 +7,7 @@ name: repro-js
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["repro/js/**", ".github/workflows/repro-js.yml"]
 permissions:
   contents: read
@@ -52,7 +53,7 @@ jobs:
         run: |
           node --version
           npm install --no-save --ignore-scripts --no-audit --no-fund --legacy-peer-deps "$PACKAGE@$VERSION"
-          npm ls --all || true
+          npm ls --all 2>/dev/null || true  # "extraneous" only means: not written to package.json
           test "$(jq -r .version "node_modules/$PACKAGE/package.json")" = "$VERSION"
           grep -n "oauth/v1/" "node_modules/$PACKAGE/providers/hubspot.js"
       - name: Apply our patch

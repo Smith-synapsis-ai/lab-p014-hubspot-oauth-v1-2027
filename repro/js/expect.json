@@ -1,1 +1,417 @@
-{}
+{
+  "auth-core options-override gone": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": 293199,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "auth-core options-override today": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": 293199,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "auth-core patched gone": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": 293199,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "auth-core patched inactive": {
+    "signedIn": false,
+    "redirects": [
+      "/auth/error?error=Configuration"
+    ],
+    "page": {
+      "status": 500,
+      "text": "Error Server error There is a problem with the server configuration. Check the server logs for more information."
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": [
+      "CallbackRouteError: Read more at https://errors.authjs.dev#callbackrouteerror",
+      "Error: HubSpot did not confirm the access token"
+    ]
+  },
+  "auth-core patched today": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": 293199,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "auth-core published gone": {
+    "signedIn": false,
+    "redirects": [
+      "/auth/error?error=Configuration"
+    ],
+    "page": {
+      "status": 500,
+      "text": "Error Server error There is a problem with the server configuration. Check the server logs for more information."
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ],
+    "errorLines": [
+      "CallbackRouteError: Read more at https://errors.authjs.dev#callbackrouteerror",
+      "OperationProcessingError: \"response\" is not a conform Token Endpoint response (unexpected HTTP status code)"
+    ]
+  },
+  "auth-core published gone401": {
+    "signedIn": false,
+    "redirects": [
+      "/auth/error?error=Configuration"
+    ],
+    "page": {
+      "status": 500,
+      "text": "Error Server error There is a problem with the server configuration. Check the server logs for more information."
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/v1/token 401"
+    ],
+    "errorLines": [
+      "CallbackRouteError: Read more at https://errors.authjs.dev#callbackrouteerror",
+      "ResponseBodyError: server responded with an error in the response body"
+    ]
+  },
+  "auth-core published gonehtml": {
+    "signedIn": false,
+    "redirects": [
+      "/auth/error?error=Configuration"
+    ],
+    "page": {
+      "status": 500,
+      "text": "Error Server error There is a problem with the server configuration. Check the server logs for more information."
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ],
+    "errorLines": [
+      "CallbackRouteError: Read more at https://errors.authjs.dev#callbackrouteerror",
+      "OperationProcessingError: \"response\" content-type must be application/json"
+    ]
+  },
+  "auth-core published today": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": 293199,
+    "requests": [
+      "POST /oauth/v1/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 200"
+    ],
+    "errorLines": []
+  },
+  "auth-core token-url-only gone": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "image": null
+    },
+    "accountId": "random UUID",
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 404"
+    ],
+    "errorLines": []
+  },
+  "auth-core token-url-only gonehtml": {
+    "signedIn": false,
+    "redirects": [
+      "/auth/error?error=Configuration"
+    ],
+    "page": {
+      "status": 500,
+      "text": "Error Server error There is a problem with the server configuration. Check the server logs for more information."
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 404"
+    ],
+    "errorLines": [
+      "CallbackRouteError: Read more at https://errors.authjs.dev#callbackrouteerror",
+      "SyntaxError: Unexpected token '<'"
+    ]
+  },
+  "next-auth options-override gone": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": "293199",
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "next-auth options-override today": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": "293199",
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "next-auth patched gone": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": "293199",
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "next-auth patched inactive": {
+    "signedIn": false,
+    "redirects": [
+      "/api/auth/error?error=OAuthCallback",
+      "/api/auth/signin?error=OAuthCallback"
+    ],
+    "page": {
+      "status": 200,
+      "text": "Sign In Try signing in with a different account. Sign in with HubSpot"
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": [
+      "[next-auth][error][OAUTH_CALLBACK_ERROR]",
+      "https://next-auth.js.org/errors#oauth_callback_error HubSpot did not confirm the access token"
+    ]
+  },
+  "next-auth patched today": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": "293199",
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ],
+    "errorLines": []
+  },
+  "next-auth published gone": {
+    "signedIn": false,
+    "redirects": [
+      "/api/auth/error?error=OAuthCallback",
+      "/api/auth/signin?error=OAuthCallback"
+    ],
+    "page": {
+      "status": 200,
+      "text": "Sign In Try signing in with a different account. Sign in with HubSpot"
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ],
+    "errorLines": [
+      "[next-auth][error][OAUTH_CALLBACK_ERROR]",
+      "https://next-auth.js.org/errors#oauth_callback_error expected 200 OK, got: 404 Not Found"
+    ]
+  },
+  "next-auth published gone401": {
+    "signedIn": false,
+    "redirects": [
+      "/api/auth/error?error=OAuthCallback",
+      "/api/auth/signin?error=OAuthCallback"
+    ],
+    "page": {
+      "status": 200,
+      "text": "Sign In Try signing in with a different account. Sign in with HubSpot"
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/v1/token 401"
+    ],
+    "errorLines": [
+      "[next-auth][error][OAUTH_CALLBACK_ERROR]",
+      "https://next-auth.js.org/errors#oauth_callback_error invalid_client (stand-in: v1 is gone)"
+    ]
+  },
+  "next-auth published gonehtml": {
+    "signedIn": false,
+    "redirects": [
+      "/api/auth/error?error=OAuthCallback",
+      "/api/auth/signin?error=OAuthCallback"
+    ],
+    "page": {
+      "status": 200,
+      "text": "Sign In Try signing in with a different account. Sign in with HubSpot"
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ],
+    "errorLines": [
+      "[next-auth][error][OAUTH_CALLBACK_ERROR]",
+      "https://next-auth.js.org/errors#oauth_callback_error expected 200 OK, got: 404 Not Found"
+    ]
+  },
+  "next-auth published today": {
+    "signedIn": true,
+    "redirects": [
+      "/welcome"
+    ],
+    "page": null,
+    "user": {
+      "name": "Jdoe@example.com",
+      "email": "jdoe@example.com",
+      "image": null
+    },
+    "accountId": "293199",
+    "requests": [
+      "POST /oauth/v1/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 200"
+    ],
+    "errorLines": []
+  },
+  "next-auth token-url-only gone": {
+    "signedIn": false,
+    "redirects": [
+      "/api/auth/signin"
+    ],
+    "page": {
+      "status": 200,
+      "text": "Sign In Sign in with HubSpot"
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 404"
+    ],
+    "errorLines": [
+      "[next-auth][error][OAUTH_PARSE_PROFILE_ERROR]",
+      "https://next-auth.js.org/errors#oauth_parse_profile_error Profile id is missing in HubSpot OAuth profile response"
+    ]
+  },
+  "next-auth token-url-only gonehtml": {
+    "signedIn": false,
+    "redirects": [
+      "/api/auth/error?error=OAuthCallback",
+      "/api/auth/signin?error=OAuthCallback"
+    ],
+    "page": {
+      "status": 200,
+      "text": "Sign In Try signing in with a different account. Sign in with HubSpot"
+    },
+    "user": null,
+    "accountId": null,
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 404"
+    ],
+    "errorLines": [
+      "[next-auth][error][OAUTH_CALLBACK_ERROR]",
+      "https://next-auth.js.org/errors#oauth_callback_error Unexpected token '<'"
+    ]
+  }
+}
