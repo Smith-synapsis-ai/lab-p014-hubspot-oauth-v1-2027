@@ -1,0 +1,19 @@
+# pip freeze of the run of 22 Dec 2026, Python 3.13
+asgiref==3.14.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+defusedxml==0.7.1
+Django==6.1.4
+idna==3.22
+oauthlib==4.0.1
+pycparser==3.12
+PyJWT==2.15.1
+python3-openid==3.2.0
+requests==2.34.2
+requests-oauthlib==2.0.0
+social-auth-app-django==8.3.0
+social-auth-core==7.4.0
+sqlparse==0.6.1
+urllib3==2.8.1

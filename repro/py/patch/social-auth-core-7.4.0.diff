@@ -1,0 +1,44 @@
+--- a/social_core/backends/hubspot.py
++++ b/social_core/backends/hubspot.py
+@@ -6,6 +6,7 @@
+ from typing import Any
+ 
+ from social_core.backends.base import ResponseT_co
++from social_core.exceptions import AuthCredentialError
+ 
+ from .oauth import BaseOAuth2
+ 
+@@ -19,8 +20,8 @@
+     ID_KEY = "hubspot_identity"
+     REQUIRES_USER_ID = True
+     AUTHORIZATION_URL = "https://app.hubspot.com/oauth/authorize"
+-    ACCESS_TOKEN_URL = "https://api.hubapi.com/oauth/v1/token"
+-    USER_DATA_URL = "https://api.hubapi.com/oauth/v1/access-tokens/"
++    ACCESS_TOKEN_URL = "https://api.hubapi.com/oauth/2026-03/token"
++    USER_DATA_URL = "https://api.hubapi.com/oauth/2026-03/token/introspect"
+     DEFAULT_SCOPE = ["oauth"]
+     EXTRA_DATA = [
+         ("hub_domain", "hub_domain"),
+@@ -39,10 +40,20 @@
+ 
+     def user_data(self, access_token: str, *args, **kwargs) -> dict[str, Any] | None:
+         """Loads user data information from service"""
++        client_id, client_secret = self.get_key_and_secret()
+         response = self.get_json(
+-            self.USER_DATA_URL + access_token,
+-            headers={"Authorization": f"Bearer {access_token}"},
++            self.USER_DATA_URL,
++            method="POST",
++            data={
++                "client_id": client_id,
++                "client_secret": client_secret,
++                "token_type_hint": "access_token",
++                "token": access_token,
++            },
+         )
++        # A token that is not accepted gives 200 with {"active": false}.
++        if response is not None and not response.get("active"):
++            raise AuthCredentialError(self, stage="user_info")
+         if response is not None:
+             hub_id = response.get("hub_id")
+             user_id = response.get("user_id")

@@ -1,0 +1,38 @@
+--- a/allauth/socialaccount/providers/hubspot/views.py
++++ b/allauth/socialaccount/providers/hubspot/views.py
+@@ -5,6 +5,7 @@
+ from django.http import HttpRequest
+ 
+ from allauth.socialaccount.adapter import get_adapter
++from allauth.socialaccount.providers.oauth2.client import OAuth2Error
+ from allauth.socialaccount.providers.oauth2.views import (
+     OAuth2Adapter,
+     OAuth2CallbackView,
+@@ -18,15 +19,23 @@
+     provider_id = "hubspot"
+ 
+     authorize_url = "https://app.hubspot.com/oauth/authorize"
+-    access_token_url = "https://api.hubapi.com/oauth/v1/token"  # nosec
+-    profile_url = "https://api.hubapi.com/oauth/v1/access-tokens"
++    access_token_url = "https://api.hubapi.com/oauth/2026-03/token"  # nosec
++    profile_url = "https://api.hubapi.com/oauth/2026-03/token/introspect"
+ 
+     def complete_login(self, request: HttpRequest, app, token, **kwargs):
+-        headers = {"Content-Type": "application/json"}
++        data = {
++            "client_id": app.client_id,
++            "client_secret": app.secret,
++            "token_type_hint": "access_token",
++            "token": token.token,
++        }
+         with get_adapter().get_requests_session() as sess:
+-            response = sess.get(f"{self.profile_url}/{token.token}", headers=headers)
++            response = sess.post(self.profile_url, data=data)
+             response.raise_for_status()
+             extra_data = response.json()
++        # A token that is not accepted gives 200 with {"active": false}.
++        if not extra_data.get("active"):
++            raise OAuth2Error("HubSpot says the access token is not active")
+         return self.get_provider().sociallogin_from_response(request, extra_data)
+ 
+ 

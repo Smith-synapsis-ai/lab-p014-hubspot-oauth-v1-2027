@@ -1,0 +1,59 @@
+name: repro-py
+# Runs a full "Sign in with HubSpot" through django-allauth and python-social-auth (social-auth-core), as published on
+# PyPI and with our patch, against a stand-in for api.hubapi.com. Green means: each run ended as repro/py/README.md says.
+# HubSpot itself is not contacted; no secrets, a read-only token.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    paths: ["repro/py/**", ".github/workflows/repro-py.yml"]
+permissions:
+  contents: read
+jobs:
+  signin:
+    name: ${{ matrix.library }} ${{ matrix.build }}, HubSpot ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [allauth, social]
+        build: [released, patched]
+        mode: [today, gone, gone401, new]
+        exclude:
+          - {build: patched, mode: gone}
+          - {build: patched, mode: gone401}
+    env:
+      LIBRARY: ${{ matrix.library }}
+      BUILD: ${{ matrix.build }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the published packages
+        run: |
+          pip install --disable-pip-version-check -r "repro/py/requirements-$LIBRARY.txt"
+          python --version; pip freeze
+      - name: Apply our patch to the installed file
+        if: matrix.build == 'patched'
+        run: |
+          site=$(python -c "import sysconfig; print(sysconfig.get_path('purelib'))")
+          case "$LIBRARY" in allauth) diff=django-allauth-65.23.3 ;; social) diff=social-auth-core-7.4.0 ;; esac
+          patch -p1 --fuzz=0 -d "$site" < "repro/py/patch/$diff.diff"
+      - name: Start the stand-in for api.hubapi.com
+        run: repro/py/standin/start.sh "$MODE"
+      - name: Sign in
+        run: python repro/py/signin.py "$LIBRARY" --out "$RUNNER_TEMP/result.json"
+      - name: Check that it ended as we say
+        run: python repro/py/check.py "$LIBRARY" "$BUILD" "$MODE" "$RUNNER_TEMP/result.json" "$REQUEST_LOG"
+      # HubSpot answers 200 {"active": false} for a token it does not accept, so the patch has to look at the body
+      - name: With the patch, a token HubSpot does not accept must not sign anyone in
+        if: matrix.build == 'patched'
+        run: |
+          sudo truncate -s 0 "$REQUEST_LOG"
+          python repro/py/signin.py "$LIBRARY" --code lab-code-inactive --out "$RUNNER_TEMP/inactive.json"
+          python repro/py/check.py "$LIBRARY" "$BUILD" "$MODE" "$RUNNER_TEMP/inactive.json" "$REQUEST_LOG" inactive
