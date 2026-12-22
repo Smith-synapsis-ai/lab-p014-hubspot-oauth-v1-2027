@@ -1,0 +1,42 @@
+diff --git a/providers/hubspot.js b/providers/hubspot.js
+index f84e58b..7b599b1 100644
+--- a/providers/hubspot.js
++++ b/providers/hubspot.js
+@@ -6,8 +6,8 @@ Object.defineProperty(exports, "__esModule", {
+ exports.default = HubSpot;
+ const HubSpotConfig = {
+   authorizationUrl: "https://app.hubspot.com/oauth/authorize",
+-  tokenUrl: "https://api.hubapi.com/oauth/v1/token",
+-  profileUrl: "https://api.hubapi.com/oauth/v1/access-tokens"
++  tokenUrl: "https://api.hubapi.com/oauth/2026-03/token",
++  profileUrl: "https://api.hubapi.com/oauth/2026-03/token/introspect"
+ };
+ function HubSpot(options) {
+   return {
+@@ -29,14 +29,19 @@ function HubSpot(options) {
+     userinfo: {
+       url: HubSpotConfig.profileUrl,
+       async request(context) {
+-        const url = `${HubSpotConfig.profileUrl}/${context.tokens.access_token}`;
+-        const response = await fetch(url, {
+-          headers: {
+-            "Content-Type": "application/json"
+-          },
+-          method: "GET"
++        const response = await fetch(HubSpotConfig.profileUrl, {
++          method: "POST",
++          body: new URLSearchParams({
++            client_id: context.provider.clientId,
++            client_secret: context.provider.clientSecret,
++            token_type_hint: "access_token",
++            token: context.tokens.access_token
++          })
+         });
+-        return await response.json();
++        const profile = await response.json();
++        // For a token it does not accept, HubSpot answers 200 {"active":false}
++        if (!profile.active) throw new Error("HubSpot did not confirm the access token");
++        return profile;
+       }
+     },
+     profile(profile) {

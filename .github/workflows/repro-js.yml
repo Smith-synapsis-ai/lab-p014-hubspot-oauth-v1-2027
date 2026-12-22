@@ -1,0 +1,66 @@
+name: repro-js
+# Signs in with HubSpot through the published packages @auth/core and next-auth, against a stand-in for api.hubapi.com:
+# with HubSpot's v1 OAuth endpoints answering, with v1 gone, and with the fix. Green means: the run ended as
+# repro/js/expect.json (and the table in repro/js/README.md) says, also where that is a failed sign-in.
+# No secrets, no request to HubSpot, all credentials are made up.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    paths: ["repro/js/**", ".github/workflows/repro-js.yml"]
+permissions:
+  contents: read
+jobs:
+  sign-in:
+    name: ${{ matrix.library }}, ${{ matrix.case.variant }}, ${{ matrix.case.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [auth-core, next-auth]
+        case:
+          - {variant: published, mode: today}
+          - {variant: published, mode: gone}
+          - {variant: published, mode: gone401}
+          - {variant: published, mode: gonehtml}
+          - {variant: token-url-only, mode: gone}
+          - {variant: token-url-only, mode: gonehtml}
+          - {variant: options-override, mode: today}
+          - {variant: options-override, mode: gone}
+          - {variant: patched, mode: today}
+          - {variant: patched, mode: gone}
+          - {variant: patched, mode: inactive}
+        include:
+          - {library: auth-core, package: "@auth/core", version: 0.41.3}
+          - {library: next-auth, package: next-auth, version: 4.24.15}
+    defaults:
+      run:
+        working-directory: repro/js
+    env:
+      LIBRARY: ${{ matrix.library }}
+      PACKAGE: ${{ matrix.package }}
+      VERSION: ${{ matrix.version }}
+      VARIANT: ${{ matrix.case.variant }}
+      MODE: ${{ matrix.case.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # --legacy-peer-deps: leaves out next, react and nodemailer, which this sign-in does not load
+      - name: Install the published package
+        run: |
+          node --version
+          npm install --no-save --ignore-scripts --no-audit --no-fund --legacy-peer-deps "$PACKAGE@$VERSION"
+          npm ls --all || true
+          test "$(jq -r .version "node_modules/$PACKAGE/package.json")" = "$VERSION"
+          grep -n "oauth/v1/" "node_modules/$PACKAGE/providers/hubspot.js"
+      - name: Apply our patch
+        if: matrix.case.variant == 'patched'
+        run: |
+          patch -p1 -d "node_modules/$PACKAGE" < "patch/$LIBRARY-$VERSION.diff"
+          if grep -n "oauth/v1/" "node_modules/$PACKAGE/providers/hubspot.js"; then exit 1; fi
+      - name: Start the stand-in for api.hubapi.com
+        run: standin/start.sh "$MODE"
+      - name: Sign in and compare with expect.json
+        run: node run.mjs "$LIBRARY" "$VARIANT" "$MODE"

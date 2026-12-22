@@ -1,0 +1,6 @@
+{
+  "name": "lab-p014-repro-js",
+  "private": true,
+  "type": "module",
+  "description": "Harness only. The workflow installs @auth/core 0.41.3 or next-auth 4.24.15 here, on the runner."
+}
