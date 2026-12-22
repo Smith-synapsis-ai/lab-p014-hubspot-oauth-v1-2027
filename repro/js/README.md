@@ -1,4 +1,4 @@
-# HubSpot sign-in in Auth.js when the v1 OAuth endpoints are gone
+# HubSpot sign-in in Auth.js and Better Auth when the v1 OAuth endpoints are gone
 
 HubSpot's [migration guide](https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide) says the v1 OAuth endpoints stay active until 16 February 2027 and that after this date calls to them "will begin returning errors". HubSpot has not said what status or body v1 returns after 16 February 2027; our stand-in answers 404 (as JSON or as an HTML page) or 401, which are guesses.
 
@@ -7,7 +7,7 @@ The workflow [`repro-js`](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-
 - `@auth/core` 0.41.3, through its `Auth(request, config)` function
 - `next-auth` 4.24.15, through its Next.js API route handler (`next-auth/next`), called from a small server in place of Next.js itself
 
-Both were npm's `latest` on 22 December 2026. `next-auth` 5.0.0-beta.32 depends on exactly `@auth/core` 0.41.3, so it has the same HubSpot provider; we did not run it.
+Both were npm's `latest` on 22 December 2026. Better Auth has [its own section](#better-auth) below. `next-auth` 5.0.0-beta.32 depends on exactly `@auth/core` 0.41.3, so it has the same HubSpot provider; we did not run it.
 
 ## Results
 
@@ -73,12 +73,63 @@ Name, email and account id are the same as with v1 in these runs, because our st
 
 You do not have to wait for a release: [`variants/options-override.mjs`](variants/options-override.mjs) makes the change through the provider's options, with the published package. As patches against the published files: [`@auth/core`](patch/auth-core-0.41.3.diff), [`next-auth`](patch/next-auth-4.24.15.diff) (both packages are under the ISC licence). The patches change the built `providers/hubspot.js` only, not the TypeScript source.
 
+## Better Auth
+
+Better Auth has no built-in HubSpot provider, but its generic OAuth plugin has a `hubspot()` helper, and that helper calls the same two v1 endpoints. We ran `better-auth` 1.7.31 (npm's `latest` on 22 December 2026) through its own request handler, with its memory database, against the same stand-in: the [`repro-js` workflow](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/workflows/repro-js.yml) (node 22.23.5; dependencies pinned in [`package-lock.json`](better-auth/package-lock.json)). The files are in [`better-auth/`](better-auth/).
+
+| Configuration | v1 answers | What happens | Where the user lands |
+|---|---|---|---|
+| `hubspot()` as published | as today | signed in | the page the app asked for |
+| `hubspot()` as published | 404 JSON, 401 JSON or 404 HTML | **not signed in** | `/?error=invalid_code` |
+| only the token URL changed | 404 JSON, 401 JSON or 404 HTML | **not signed in** | `/?error=unable_to_get_user_info` |
+| full change, in your own configuration | as today, or 404 JSON | signed in | the page the app asked for |
+| full change, as a patch to the package | as today, or 404 JSON | signed in | the page the app asked for |
+| full change, either way, and the new endpoint says `{"active":false}` | 404 JSON | not signed in, as wanted | `/?error=unable_to_get_user_info` |
+
+In each case without a sign-in, the database had no user, no account and no session afterwards.
+
+**What the user sees.** With `NODE_ENV=production`, Better Auth sends the user to `/api/auth/error?error=invalid_code` and from there to the app's home page, `/?error=invalid_code`. There is no message unless the app shows one. Without `NODE_ENV=production`, Better Auth shows its own page (run for the 404 JSON answer): "ERROR Something went wrong CODE: invalid_code We encountered an unexpected error. Please try again or return to the home page." An app that sets its own error page sends the user there instead (read in the code, not run).
+
+**The code `invalid_code` points the wrong way.** Better Auth uses it for a token request that fails, whatever the reason; here the code was fine and the endpoint was gone. The server log has the real answer:
+
+```text
+ERROR [Better Auth]: Failed to validate authorization code {        <- 404, JSON
+  status: 404,
+  message: 'stand-in: v1 is gone',
+  statusText: 'Not Found'
+}
+ERROR [Better Auth]: Failed to validate authorization code { status: 404, statusText: 'Not Found' }        <- 404, HTML
+```
+
+With only the token URL changed, the log line is `ERROR [Better Auth]: Unable to get user info`, with no status and no URL.
+
+**Changing only the token URL is not enough here either, but it fails safely.** Better Auth's helper looks at the status of the profile answer, so it refuses the sign-in where `@auth/core` signed in a user without name or email.
+
+**Existing users keep their account in our run.** The same person signed in with the published helper and then with the full change, on one database: one user, one account (`hubspot 293199`), two sessions. This holds because our stand-in gives the same `user_id` in both answers.
+
+### The change for Better Auth
+
+You do not have to wait for a release. Copy [`better-auth/patch/hubspot-2026-03.mjs`](better-auth/patch/hubspot-2026-03.mjs) into your project and use it where you now use `hubspot()`:
+
+```js
+genericOAuth({ config: [ hubspot202603({ clientId, clientSecret }) ] })
+```
+
+The same change as a patch to the published file: [`better-auth-1.7.31.diff`](better-auth/patch/better-auth-1.7.31.diff) (Better Auth is under the MIT licence). It changes the built file, not the TypeScript source.
+
+Good to know:
+
+- Better Auth sends `code_verifier` (PKCE) to the token endpoint by default. Our stand-in ignores it, and HubSpot's guides do not list it, so we do not know what the new endpoint does with it. The helper has a `pkce` option.
+- Better Auth refuses a sign-in without an email address (`error=email_not_found`; read in the code, not run). HubSpot's reference marks `user`, the field with the email address, as optional.
+- We wrote [`better-auth/expect.json`](better-auth/expect.json) from reading the code, before the first run. 14 of 15 cases came out as written; in the other one we had left out the last sentences of the error page.
+- Not run: refreshing tokens (it uses the same token URL), linking HubSpot to a user who is already signed in, other databases, other versions.
+
 ## What this does not show
 
 - A sign-in against the real HubSpot. The stand-in follows HubSpot's documentation, plus the real error answers we got for made-up credentials. It leaves out `signed_access_token`, which HubSpot's reference lists in the introspect answer and these providers do not read.
-- Whether the new token endpoint accepts the extra `code_verifier` field that `@auth/core` sends (PKCE). Our stand-in ignores it. HubSpot's v1 and 2026-03 guides do not list it.
+- Whether the new token endpoint accepts the extra `code_verifier` field that `@auth/core` and `better-auth` send (PKCE). Our stand-in ignores it. HubSpot's v1 and 2026-03 guides do not list it.
 - Refreshing tokens, database adapters, and other versions.
 
 Where the v1 calls are: `@auth/core` `providers/hubspot.js` lines 69, 71 and 73; `next-auth` `providers/hubspot.js` lines 9, 10 and 32.
 
-Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpot or Auth.js.
+Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpot, Auth.js or Better Auth.

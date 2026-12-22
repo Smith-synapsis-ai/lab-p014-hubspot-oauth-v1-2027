@@ -1,7 +1,8 @@
 name: repro-js
-# Signs in with HubSpot through the published packages @auth/core and next-auth, against a stand-in for api.hubapi.com:
-# with HubSpot's v1 OAuth endpoints answering, with v1 gone, and with the fix. Green means: the run ended as
-# repro/js/expect.json (and the table in repro/js/README.md) says, also where that is a failed sign-in.
+# Signs in with HubSpot through the published packages @auth/core, next-auth and better-auth, against a stand-in for
+# api.hubapi.com: with HubSpot's v1 OAuth endpoints answering, with v1 gone, and with the fix. Green means: the run ended
+# as repro/js/expect.json or repro/js/better-auth/expect.json (and the tables in repro/js/README.md) says, also where
+# that is a failed sign-in.
 # No secrets, no request to HubSpot, all credentials are made up.
 # Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
 on:
@@ -65,3 +66,54 @@ jobs:
         run: standin/start.sh "$MODE"
       - name: Sign in and compare with expect.json
         run: node run.mjs "$LIBRARY" "$VARIANT" "$MODE"
+
+  better-auth:
+    name: better-auth, ${{ matrix.case.variant }}, ${{ matrix.case.mode }}, ${{ matrix.case.env || 'production' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case:
+          - {variant: published, mode: today}
+          - {variant: published, mode: gone}
+          - {variant: published, mode: gone, env: development}
+          - {variant: published, mode: gone401}
+          - {variant: published, mode: gonehtml}
+          - {variant: token-url-only, mode: gone}
+          - {variant: token-url-only, mode: gone401}
+          - {variant: token-url-only, mode: gonehtml}
+          - {variant: own-config, mode: today}
+          - {variant: own-config, mode: gone}
+          - {variant: own-config, mode: inactive}
+          - {variant: patched, mode: today}
+          - {variant: patched, mode: gone}
+          - {variant: patched, mode: inactive}
+          - {variant: switch, mode: today}
+    defaults:
+      run:
+        working-directory: repro/js/better-auth
+    env:
+      VARIANT: ${{ matrix.case.variant }}
+      MODE: ${{ matrix.case.mode }}
+      APP_ENV: ${{ matrix.case.env || 'production' }}
+      HELPER: node_modules/better-auth/dist/plugins/generic-oauth/providers/hubspot.mjs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the published package
+        run: |
+          node --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(jq -r .version node_modules/better-auth/package.json)" = 1.7.31
+          grep -n "oauth/v1/" "$HELPER"
+      - name: Apply our patch
+        if: matrix.case.variant == 'patched'
+        run: |
+          patch -p1 -d node_modules/better-auth < patch/better-auth-1.7.31.diff
+          if grep -n "oauth/v1/" "$HELPER"; then exit 1; fi
+      - name: Start the stand-in for api.hubapi.com
+        run: ../standin/start.sh "$MODE"
+      - name: Sign in and compare with expect.json
+        run: node run.mjs "$VARIANT" "$MODE" "$APP_ENV"

@@ -1,0 +1,408 @@
+{
+  "published today production": {
+    "signIns": [
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      }
+    ],
+    "database": {
+      "users": 1,
+      "accounts": [
+        "hubspot 293199"
+      ],
+      "sessions": 1
+    },
+    "requests": [
+      "POST /oauth/v1/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 200"
+    ]
+  },
+  "published gone production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=invalid_code",
+          "/?error=invalid_code"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Failed to validate authorization code {\n  status: 404,\n  message: 'stand-in: v1 is gone',\n  statusText: 'Not Found'\n}"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ]
+  },
+  "token-url-only gone production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=unable_to_get_user_info",
+          "/?error=unable_to_get_user_info"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Unable to get user info"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 404"
+    ]
+  },
+  "published gone401 production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=invalid_code",
+          "/?error=invalid_code"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Failed to validate authorization code {\n  status: 401,\n  message: 'stand-in: v1 is gone',\n  correlationId: '00000000-0000-0000-0000-000000000000',\n  error: 'invalid_client',\n  error_description: 'stand-in: v1 is gone',\n  statusText: 'Unauthorized'\n}"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/v1/token 401"
+    ]
+  },
+  "token-url-only gone401 production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=unable_to_get_user_info",
+          "/?error=unable_to_get_user_info"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Unable to get user info"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 401"
+    ]
+  },
+  "published gonehtml production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=invalid_code",
+          "/?error=invalid_code"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Failed to validate authorization code { status: 404, statusText: 'Not Found' }"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ]
+  },
+  "token-url-only gonehtml production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=unable_to_get_user_info",
+          "/?error=unable_to_get_user_info"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Unable to get user info"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 404"
+    ]
+  },
+  "published gone development": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=invalid_code"
+        ],
+        "page": {
+          "status": 200,
+          "text": "Error ERROR Something went wrong CODE: invalid_code We encountered an unexpected error. Please try again or return to the home page. If you're a developer, you can find more information about the error . Go Home Ask AI"
+        },
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Failed to validate authorization code {\n  status: 404,\n  message: 'stand-in: v1 is gone',\n  statusText: 'Not Found'\n}"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/v1/token 404"
+    ]
+  },
+  "own-config today production": {
+    "signIns": [
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      }
+    ],
+    "database": {
+      "users": 1,
+      "accounts": [
+        "hubspot 293199"
+      ],
+      "sessions": 1
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  },
+  "own-config gone production": {
+    "signIns": [
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      }
+    ],
+    "database": {
+      "users": 1,
+      "accounts": [
+        "hubspot 293199"
+      ],
+      "sessions": 1
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  },
+  "own-config inactive production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=unable_to_get_user_info",
+          "/?error=unable_to_get_user_info"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Unable to get user info"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  },
+  "patched today production": {
+    "signIns": [
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      }
+    ],
+    "database": {
+      "users": 1,
+      "accounts": [
+        "hubspot 293199"
+      ],
+      "sessions": 1
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  },
+  "patched gone production": {
+    "signIns": [
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      }
+    ],
+    "database": {
+      "users": 1,
+      "accounts": [
+        "hubspot 293199"
+      ],
+      "sessions": 1
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  },
+  "patched inactive production": {
+    "signIns": [
+      {
+        "signedIn": false,
+        "redirects": [
+          "/api/auth/error?error=unable_to_get_user_info",
+          "/?error=unable_to_get_user_info"
+        ],
+        "page": null,
+        "user": null,
+        "log": [
+          "ERROR [Better Auth]: Unable to get user info"
+        ]
+      }
+    ],
+    "database": {
+      "users": 0,
+      "accounts": [],
+      "sessions": 0
+    },
+    "requests": [
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  },
+  "switch today production": {
+    "signIns": [
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      },
+      {
+        "signedIn": true,
+        "redirects": [
+          "/welcome"
+        ],
+        "page": null,
+        "user": {
+          "name": "Jdoe@example.com",
+          "email": "jdoe@example.com",
+          "emailVerified": false
+        },
+        "log": []
+      }
+    ],
+    "database": {
+      "users": 1,
+      "accounts": [
+        "hubspot 293199"
+      ],
+      "sessions": 2
+    },
+    "requests": [
+      "POST /oauth/v1/token 200",
+      "GET /oauth/v1/access-tokens/lab-access-token 200",
+      "POST /oauth/2026-03/token 200",
+      "POST /oauth/2026-03/token/introspect 200"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""A stand-in for api.hubapi.com, for runs of the HubSpot login in Auth.js.
+"""A stand-in for api.hubapi.com, for runs of the HubSpot login in Auth.js and Better Auth.
 
 --mode today     v1 and the 2026-03 endpoints both answer, as in December 2026
 --mode gone      v1 answers 404 with a small JSON body; the 2026-03 endpoints answer

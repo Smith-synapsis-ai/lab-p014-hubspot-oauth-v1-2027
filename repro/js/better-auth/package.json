@@ -1,0 +1,9 @@
+{
+  "name": "lab-p014-repro-better-auth",
+  "private": true,
+  "type": "module",
+  "description": "Harness only. The workflow installs this on the runner with npm ci.",
+  "dependencies": {
+    "better-auth": "1.7.31"
+  }
+}

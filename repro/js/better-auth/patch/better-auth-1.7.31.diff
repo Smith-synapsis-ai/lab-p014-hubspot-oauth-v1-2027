@@ -1,0 +1,33 @@
+--- a/dist/plugins/generic-oauth/providers/hubspot.mjs
++++ b/dist/plugins/generic-oauth/providers/hubspot.mjs
+@@ -26,11 +26,17 @@
+ 	const defaultScopes = ["oauth"];
+ 	const getUserInfo = async (tokens) => {
+ 		if (!tokens.accessToken) return null;
+-		const { data: profile, error } = await betterFetch("https://api.hubapi.com/oauth/v1/access-tokens/:token", {
+-			params: { token: tokens.accessToken },
+-			headers: { "Content-Type": "application/json" }
++		const { data: profile, error } = await betterFetch("https://api.hubapi.com/oauth/2026-03/token/introspect", {
++			method: "POST",
++			headers: { "content-type": "application/x-www-form-urlencoded" },
++			body: new URLSearchParams({
++				client_id: options.clientId,
++				client_secret: options.clientSecret ?? "",
++				token_type_hint: "access_token",
++				token: tokens.accessToken
++			})
+ 		});
+-		if (error || !profile) return null;
++		if (error || !profile?.active) return null;
+ 		const id = profile.user_id ?? profile.signed_access_token?.userId;
+ 		if (!id) return null;
+ 		return {
+@@ -45,7 +51,7 @@
+ 		providerId: "hubspot",
+ 		accountSubject: ({ profile }) => profile.id ?? "",
+ 		authorizationUrl: "https://app.hubspot.com/oauth/authorize",
+-		tokenUrl: "https://api.hubapi.com/oauth/v1/token",
++		tokenUrl: "https://api.hubapi.com/oauth/2026-03/token",
+ 		clientId: options.clientId,
+ 		clientSecret: options.clientSecret,
+ 		tokenEndpointAuth: options.tokenEndpointAuth,
