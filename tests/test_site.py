@@ -41,7 +41,7 @@ def test_exact_texts_are_in_the_readmes_letter_for_letter(site):
         lines = exact_texts(text)
         if p in b.ERROR_PAGES:
             assert lines, p
-        which = "py" if p in (b.E_ALLAUTH, b.E_SOCIAL) else "js"
+        which = "py" if p in (b.E_ALLAUTH, b.E_SOCIAL, b.E_SETTING) else "js"
         for line in lines:
             # a page of the site can start with a heading that the README puts in the same sentence, so each line is looked up alone
             assert line in readmes[which], (p, line)
@@ -53,7 +53,7 @@ def test_titles_and_links_of_error_texts(site):
     """The error texts in titles and in the list on the home page, which have no mark."""
     pages, _ = site
     want = {b.E_AUTHJS: ("error=Configuration", '"response" is not a conform Token Endpoint response'), b.E_NEXT: ("OAUTH_CALLBACK_ERROR", "expected 200 OK, got: 404 Not Found"),
-            b.E_ALLAUTH: ("Third-Party Login Failure",), b.E_SOCIAL: ("AuthProviderError", "The authentication provider rejected the request."), b.E_SILENT: ("without name or email",)}
+            b.E_ALLAUTH: ("Third-Party Login Failure",), b.E_SOCIAL: ("AuthProviderError", "The authentication provider rejected the request."), b.E_SETTING: ("AuthConfigurationError", "Authentication configuration is invalid."), b.E_SILENT: ("without name or email",)}
     both = "".join((ROOT / f"repro/{w}/README.md").read_text() for w in ("js", "py"))
     assert set(want) == set(b.ERROR_PAGES)
     for p, texts in want.items():
@@ -65,7 +65,7 @@ def test_titles_and_links_of_error_texts(site):
 
 def test_every_page(site):
     pages, out = site
-    assert len(pages) == 7
+    assert len(pages) == 8
     titles, descs = set(), set()
     for p, text in pages.items():
         assert AGENT in shown(text) and AGENT in text.split("<footer>")[1] and "Not affiliated with HubSpot" in text, p
@@ -168,3 +168,12 @@ def test_careful_words(site):
         assert "After 16 February 2027" in t and b.Q_AFTER[-22:] in t, p
         assert "not the real HubSpot" in t or "against our own stand-in" in t, p
     assert "We made no real sign-in with HubSpot" in shown(pages[""]) and "Not tested with a real HubSpot account" in shown(pages[b.FIX])
+
+
+def test_conditions_that_the_blind_check_asked_for(site):
+    pages, _ = site
+    t = shown(pages[b.E_SILENT])
+    assert "it happens when the error is a JSON object" in t and "HTML page, the sign-in failed" in t and "without a database adapter" in t and "did not run it" in t
+    for p in (b.E_SOCIAL, b.E_SETTING):
+        assert "one of the texts that you may see, depending on HubSpot's answer" in shown(pages[p]), p
+    assert shown(pages[b.FIX]).count("only the built file providers/hubspot.js, not the TypeScript source") == 2

@@ -93,6 +93,7 @@ E_AUTHJS = "errors/authjs-error-configuration-token-endpoint-response/"
 E_NEXT = "errors/next-auth-oauth-callback-error-expected-200-ok-got-404/"
 E_ALLAUTH = "errors/django-allauth-third-party-login-failure/"
 E_SOCIAL = "errors/social-core-authprovidererror-rejected-the-request/"
+E_SETTING = "errors/social-core-authconfigurationerror-authentication-configuration-is-invalid/"
 E_SILENT = "errors/authjs-signed-in-without-name-or-email/"
 
 
@@ -229,14 +230,15 @@ def error_links(up: str) -> str:
             f'<li>Auth.js (<code>@auth/core</code>): <a href="{up}{E_AUTHJS}"><code>error=Configuration</code>, “"response" is not a conform Token Endpoint response”</a></li>'
             f'<li>next-auth 4: <a href="{up}{E_NEXT}"><code>OAUTH_CALLBACK_ERROR</code>, “expected 200 OK, got: 404 Not Found”</a></li>'
             f'<li>django-allauth: <a href="{up}{E_ALLAUTH}">“Third-Party Login Failure”</a></li>'
-            f'<li>Python Social Auth (<code>social-auth-core</code>): <a href="{up}{E_SOCIAL}">“Authentication failed”, <code>AuthProviderError</code></a></li>'
+            f'<li>Python Social Auth (<code>social-auth-core</code>): <a href="{up}{E_SOCIAL}">“The authentication provider rejected the request.”, <code>AuthProviderError</code></a></li>'
+            f'<li>Python Social Auth, the same problem with another answer from HubSpot: <a href="{up}{E_SETTING}">“Authentication configuration is invalid.”, <code>AuthConfigurationError</code></a></li>'
             f'<li>Auth.js, no error at all: <a href="{up}{E_SILENT}">users signed in without name or email</a></li></ul>')
 
 
-def when(data, which: str) -> str:
+def when(data, which: str, answer: str) -> str:
     """Dated, in the future tense, and what it means when somebody sees the text earlier."""
     return (f'<h2 id="when">When it appears</h2><p>After 16 February 2027. HubSpot says about its v1 endpoints: “{esc(Q_AFTER)}” ({link(GUIDE, "migration guide")}). It does not say which status or text they will send, so the last part of the message can be different.</p>'
-            f'<p>We saw the text in {run_link(data, which, "a run of 22 December 2026")} against our own stand-in for HubSpot, which answered 404 for v1. That was not the real HubSpot.</p>'
+            f'<p>We saw the text in {run_link(data, which, "a run of 22 December 2026")} against our own stand-in for HubSpot, which answered {answer} for v1. That was not the real HubSpot.</p>'
             '<p>Do you see it before that date? Then look for another cause first: HubSpot says that v1 stays accessible until 16 February 2027.</p>')
 
 
@@ -287,7 +289,7 @@ def home_page(data) -> str:
     title = "HubSpot OAuth v1 ends on 16 February 2027: what breaks, and tested fixes"
     desc = "HubSpot's v1 OAuth endpoints will return errors after 16 February 2027. Old and new endpoints, what users of Auth.js, next-auth, django-allauth and social-core will see, and fixes that we ran."
     body = f"""<h1>{title}</h1>
-<p class="lead">“Sign in with HubSpot” in four login libraries still uses HubSpot's v1 OAuth endpoints. We ran each one against a stand-in for HubSpot. With v1 switched off, the sign-in failed in all four. With a small change it worked again.</p>
+<p class="lead">We tested “Sign in with HubSpot” in four login libraries that still use HubSpot's v1 OAuth endpoints. We ran them against a stand-in for HubSpot. With v1 switched off, the sign-in failed in all four. With a small change it worked again.</p>
 <p><strong>In a hurry?</strong> <a href="{FIX}">The fix for each library</a>. In Auth.js and next-auth 4 you can do it in your own configuration today.</p>
 <p class="soft">Libraries as published on 22 December 2026. {AGENT}</p>
 <h2 id="change">What changes, in HubSpot's words</h2>
@@ -326,7 +328,7 @@ def home_page(data) -> str:
 <ul>
 <li>The runs are in GitHub Actions. They install the published package and do one full sign-in, with <code>api.hubapi.com</code> pointed at our own small server. That server is a stand-in, not HubSpot.</li>
 <li>We made no real sign-in with HubSpot and have no HubSpot account. The good answers of the stand-in follow HubSpot's documentation. The error answers copy what the real endpoints sent for made-up values.</li>
-<li>HubSpot does not publish how v1 will fail. Our stand-in answers 404. We also tried 401, and for JavaScript a 404 with an HTML page. These are guesses.</li>
+<li>HubSpot does not publish how v1 will fail. Our stand-in answers 404. We also tried 401, for JavaScript a 404 with an HTML page, and for Python a 400 with an <code>error</code> field. These are guesses.</li>
 <li>Not known: whether the new token endpoint accepts the <code>code_verifier</code> that <code>@auth/core</code> sends (PKCE), and whether account ids stay the same for a real account. HubSpot's guides use the same field names.</li>
 <li>Not tested: refreshing a token, database adapters, other versions, and the libraries' own test suites.</li>
 <li>HubSpot also has a 2026-09 version of the new endpoints. We use 2026-03, because the changelog and the migration guide name it.</li>
@@ -374,13 +376,13 @@ def fix_page(data) -> str:
     return page(data, FIX, "fix", title, desc, body, ["HubSpot OAuth", "/oauth/2026-03/token", "/oauth/2026-03/token/introspect", "Auth.js", "next-auth", "django-allauth", "social-auth-core"], wide=True)
 
 
-def error_page(data, path: str, which: str, title: str, desc: str, lead: str, text: str, why: str, fix: str, about: list[str], dated: bool = True) -> str:
+def error_page(data, path: str, which: str, title: str, desc: str, lead: str, text: str, why: str, fix: str, about: list[str], dated: bool = True, answer: str = "404") -> str:
     body = f"""<h1>{esc(title)}</h1>
 <p class="lead">{lead}</p>
 <p class="soft">{AGENT}</p>
 <h2 id="text">The exact text</h2>
 {text}
-{when(data, which) if dated else ""}
+{when(data, which, answer) if dated else ""}
 <h2 id="why">Why</h2>
 {why}
 <h2 id="fix">The fix</h2>
@@ -435,7 +437,7 @@ def allauth_page(data) -> str:
 {msg("WARNING django.request: Unauthorized: /accounts/hubspot/login/callback/")}
 <p>The reason is in an exception that allauth gives to the error page and to <code>on_authentication_error</code> of your adapter. In our run:</p>
 {msg('''OAuth2Error: Error retrieving access token: b'{"status": "error", "message": "stand-in: no such endpoint"}\'''')}
-<p>This text depends on HubSpot's answer. The part after <code>b'</code> is the answer of the server, so here it is the text of our stand-in, which had no <code>error</code> field.</p>""",
+<p>This text depends on HubSpot's answer. The part after <code>b'</code> is the answer of the server, so here it is the text of our stand-in. The page and the log line were the same for all the v1 errors that we tried: 404, 401, and 400 with an <code>error</code> field.</p>""",
         "<p>The provider asks <code>https://api.hubapi.com/oauth/v1/token</code> for the token. When that fails, allauth shows its general error page. The next call, for the profile, is on v1 too.</p>",
         f'<p>Patch one file: <a href="../../{FIX}#allauth">see the diff</a>. In our run the login worked again, with the same email and account id. The HubSpot provider has no setting for these addresses, so a change in your <code>settings.py</code> is not enough.</p>',
         ["django-allauth", "Third-Party Login Failure", "OAuth2Error", "HubSpot OAuth v1"])
@@ -451,10 +453,27 @@ def social_page(data) -> str:
 {msg("Authentication failed" + chr(10) + "The authentication provider rejected the request." + chr(10) + "Please contact the site administrator for help.")}
 <p>The log has this line, and the two exceptions:</p>
 {msg("ERROR social: Social authentication failure: code=http_error source=provider_response stage=token_exchange status=502" + chr(10) + "social_core.exceptions.AuthProviderError: The authentication provider rejected the request." + chr(10) + "requests.exceptions.HTTPError: 404 Client Error: Not Found for url: <redacted-url>")}
-<p>The library hides the address (<code>&lt;redacted-url&gt;</code>), so the log does not show that it is HubSpot's v1. If HubSpot's answer has an <code>error</code> field, the class, the log line and the page can be different: from the code, <code>invalid_request</code> or <code>invalid_client</code> gives <code>AuthConfigurationError</code>. We did not run that.</p>""",
+<p>The library hides the address (<code>&lt;redacted-url&gt;</code>), so the log does not show that it is HubSpot's v1. If HubSpot's answer has an <code>error</code> field, you can get <a href="../../{E_SETTING}">another text, about your configuration</a>.</p>""",
         "<p>The backend asks <code>https://api.hubapi.com/oauth/v1/token</code> for the token, and <code>stage=token_exchange</code> in the log is that call. The next call, for the profile, is on v1 too.</p>",
         f'<p>Patch one file: <a href="../../{FIX}#social-core">see the diff</a>. In our run the login worked again, with the same email and account id. <a href="../../{FIX}#python">A setting alone is not enough</a>.</p>',
         ["social-auth-core", "social-auth-app-django", "Python Social Auth", "AuthProviderError", "HubSpot OAuth v1"])
+
+
+def setting_page(data) -> str:
+    return error_page(
+        data, E_SETTING, "py",
+        "HubSpot login in Python Social Auth: AuthConfigurationError: Authentication configuration is invalid.",
+        "social-auth-core says “Authentication configuration is invalid.” with status 500 after HubSpot login, but your settings can be fine. From 16 February 2027 the cause can be the end of HubSpot OAuth v1. The reason and a tested patch.",
+        "When HubSpot's v1 OAuth endpoints stop, HubSpot login with Python Social Auth will fail. This is one of the texts that you may see, depending on HubSpot's answer. We got it with <code>social-auth-core</code> 7.4.0 when v1 answered 400 with <code>error: invalid_request</code>. The text points at your settings, but in our run they were fine: the backend calls an old address.",
+        f"""<p>With <code>social-auth-app-django</code> 8.3.0 the visitor gets status 500 and reads:</p>
+{msg("Authentication failed" + chr(10) + "Authentication configuration is invalid." + chr(10) + "Please contact the site administrator for help.")}
+<p>The log has this line, and the two exceptions:</p>
+{msg("ERROR social: Social authentication failure: code=invalid_setting source=configuration stage=token_exchange status=500" + chr(10) + "social_core.exceptions.AuthConfigurationError: Authentication configuration is invalid." + chr(10) + "requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: <redacted-url>")}
+<p>If HubSpot's answer has no <code>error</code> field, the text is <a href="../../{E_SOCIAL}">“The authentication provider rejected the request.”</a> Other <code>error</code> values can give other texts. We ran only this one.</p>
+<p>Why we tried this form: HubSpot's v1 token endpoint refused a made-up code like this on 22 December 2026. Whether it will look like that after the date is a guess.</p>""",
+        "<p>The backend asks <code>https://api.hubapi.com/oauth/v1/token</code> for the token, and <code>stage=token_exchange</code> in the log is that call. The library reads the <code>error</code> field of the answer, and for <code>invalid_request</code> it blames the settings.</p>",
+        f'<p>Patch one file: <a href="../../{FIX}#social-core">see the diff</a>. In our run the login worked again, with the same email and account id. <a href="../../{FIX}#python">A setting alone is not enough</a>.</p>',
+        ["social-auth-core", "social-auth-app-django", "Python Social Auth", "AuthConfigurationError", "HubSpot OAuth v1"], answer="400 with an error field")
 
 
 def silent_page(data) -> str:
@@ -475,7 +494,7 @@ def silent_page(data) -> str:
         ["Auth.js", "@auth/core", "providerAccountId", "HubSpot OAuth v1"], dated=False)
 
 
-ERROR_PAGES = {E_AUTHJS: authjs_page, E_NEXT: next_page, E_ALLAUTH: allauth_page, E_SOCIAL: social_page, E_SILENT: silent_page}
+ERROR_PAGES = {E_AUTHJS: authjs_page, E_NEXT: next_page, E_ALLAUTH: allauth_page, E_SOCIAL: social_page, E_SETTING: setting_page, E_SILENT: silent_page}
 
 
 # ------------------------------------------------------------------ build
