@@ -18,10 +18,14 @@ const { Client } = require(name)
 const REDIRECT = 'https://app.example.com/callback'
 const getToken = (code) => (c) => c.oauth.v3.advancedApi.getToken(undefined, undefined, undefined, APP.id, APP.secret,
   code, undefined, 'authorization_code', REDIRECT)
+const refresh = (token) => (c) => c.oauth.v3.advancedApi.getToken(undefined, undefined, undefined, APP.id, APP.secret,
+  undefined, undefined, 'refresh_token', undefined, token)
 const lookup = (token, hint, secret = APP.secret) => (c) =>
   c.oauth.v3.advancedApi.introspectToken(APP.id, secret, token, hint)
 const oldLookup = (c) => c.oauth.accessTokensApi.get('lab-access-token')
 const oldExchange = (c) => c.oauth.tokensApi.create('authorization_code', 'lab-code', REDIRECT, APP.id, APP.secret)
+const oldRefresh = (c) => c.oauth.tokensApi.create('refresh_token', undefined, undefined, APP.id, APP.secret,
+  'lab-refresh-token')
 
 /** The way around: the SDK's own apiRequest, which returns the answer as it came. */
 const rawLookup = (token) => async (c) => {
@@ -45,6 +49,8 @@ const cases = {
     c.oauth.v3.advancedApi.introspectToken(APP.id, undefined, 'lab-access-token', 'access_token')],
   'getToken, good code': ['today', getToken('lab-code')],
   'getToken, unknown code': ['today', getToken('made-up-code')],
+  'getToken, good refresh token': ['today', refresh('lab-refresh-token')],
+  'getToken, unknown refresh token': ['today', refresh('made-up-token')],
   'getToken, answer without token_use': ['today', getToken('lab-code-guide-example')],
   'revokeToken': ['today', (c) =>
     c.oauth.v3.advancedApi.revokeToken(APP.id, APP.secret, 'lab-refresh-token', 'refresh_token')],
@@ -57,6 +63,8 @@ const cases = {
   'accessTokensApi.get, v1 gone (404, HTML)': ['gonehtml', oldLookup],
   'tokensApi.create, v1 as today': ['today', oldExchange],
   'tokensApi.create, v1 gone (404, JSON)': ['gone', oldExchange],
+  'tokensApi.create, refresh, v1 as today': ['today', oldRefresh],
+  'tokensApi.create, refresh, v1 gone (404, JSON)': ['gone', oldRefresh],
 }
 
 function describeError(e) {

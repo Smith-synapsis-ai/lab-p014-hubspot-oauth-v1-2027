@@ -1,4 +1,4 @@
-// A stand-in for api.hubapi.com, for runs of HubSpot's Node SDK. Listens on 127.0.0.1, plain HTTP.
+// A stand-in for api.hubapi.com, for runs of HubSpot's SDKs. Listens on 127.0.0.1, plain HTTP.
 //
 // v1: "today"    v1 answers as in December 2026
 //     "gone"     v1 answers 404 with a small JSON body
@@ -13,6 +13,10 @@
 // - lookup without client_id and client_secret, and an unknown code: the lab's own requests, same day
 // - tokens: the example in HubSpot's v3 guide plus "token_use", which HubSpot's reference lists as always present.
 //   The code "lab-code-guide-example" gets the guide's example as printed there, without "token_use".
+// - refresh, good token: the same fields as for a code, with a new access token. A real answer to a refresh on
+//   /oauth/2026-03/token that another project recorded in October 2026 has these fields, "token_use" included
+// - refresh, any other token: 400 BAD_REFRESH_TOKEN, the answer the lab got from api.hubapi.com on 23 December 2026 for a
+//   made-up app and token, with the same fields and texts on /oauth/v1/, /oauth/v3/, /oauth/2026-03/ and /oauth/2026-09/
 // - revoke: 200 with an empty body, as the changelog of SDK 14.1.3 describes it
 // All values are made up. Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
 import { createServer } from 'node:http'
@@ -46,9 +50,16 @@ const json = (status, body) => ({ status, type: JSON_TYPE, body: JSON.stringify(
 const badCode = () => json(400, { status: 'BAD_AUTH_CODE', message: 'missing or unknown auth code',
   correlationId: CORRELATION, error: 'invalid_request', error_description: 'missing or unknown auth code' })
 
+const badRefresh = () => json(400, { status: 'BAD_REFRESH_TOKEN', message: 'missing or invalid refresh token',
+  correlationId: CORRELATION, error: 'invalid_request', error_description: 'missing or invalid refresh token' })
+
 function exchange(form, tokens) {
-  const known = form.client_id === APP.id && form.client_secret === APP.secret && form.redirect_uri &&
-    form.grant_type === 'authorization_code'
+  const app = form.client_id === APP.id && form.client_secret === APP.secret
+  if (form.grant_type === 'refresh_token') {
+    const good = app && form.refresh_token === 'lab-refresh-token'
+    return good ? json(200, { ...tokens['lab-code'], access_token: 'lab-new-access-token' }) : badRefresh()
+  }
+  const known = app && form.redirect_uri && form.grant_type === 'authorization_code'
   return known && tokens[form.code] ? json(200, tokens[form.code]) : badCode()
 }
 
@@ -76,8 +87,8 @@ function answer(v1, method, path, form) {
   return json(200, known || { active: false })
 }
 
-/** Starts the stand-in; `requests` fills up with what it was sent. */
-export async function start(v1) {
+/** Starts the stand-in, on a free port if none is given; `requests` fills up with what it was sent. */
+export async function start(v1, port = 0) {
   const requests = []
   const server = createServer(async (req, res) => {
     let raw = ''
@@ -85,12 +96,14 @@ export async function start(v1) {
     const type = req.headers['content-type']
     const isForm = (type ?? '').startsWith('application/x-www-form-urlencoded')
     const form = isForm ? Object.fromEntries(new URLSearchParams(raw)) : {}
+    const { authorization } = req.headers
     const { status, type: kind, body } = answer(v1, req.method, req.url, form)
-    requests.push({ method: req.method, path: req.url, ...(type && { type }), ...(isForm && { form }), status })
+    requests.push({ method: req.method, path: req.url, ...(type && { type }), ...(authorization && { authorization }),
+      ...(isForm && { form }), status })
     res.writeHead(status, { ...(kind && { 'Content-Type': kind }), 'Content-Length': Buffer.byteLength(body) })
     res.end(body)
   })
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
   const stop = () => { server.closeAllConnections(); return new Promise((resolve) => server.close(resolve)) }
   return { url: `http://127.0.0.1:${server.address().port}`, requests, stop }
 }

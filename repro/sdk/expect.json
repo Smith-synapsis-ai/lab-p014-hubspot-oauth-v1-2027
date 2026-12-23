@@ -203,6 +203,58 @@
     "code": 400
    }
   },
+  "getToken, good refresh token": {
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/oauth/v3/token",
+     "type": "application/x-www-form-urlencoded",
+     "form": {
+      "client_id": "lab-client-id",
+      "client_secret": "lab-client-secret",
+      "grant_type": "refresh_token",
+      "refresh_token": "lab-refresh-token"
+     },
+     "status": 200
+    }
+   ],
+   "result": {
+    "returned": "AccessTokenResponse",
+    "value": {
+     "tokenType": "bearer",
+     "refreshToken": "lab-refresh-token",
+     "accessToken": "lab-new-access-token",
+     "hubId": 1234567,
+     "scopes": [
+      "oauth",
+      "crm.objects.contacts.read"
+     ],
+     "expiresIn": 1800,
+     "tokenUse": "access_token"
+    }
+   }
+  },
+  "getToken, unknown refresh token": {
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/oauth/v3/token",
+     "type": "application/x-www-form-urlencoded",
+     "form": {
+      "client_id": "lab-client-id",
+      "client_secret": "lab-client-secret",
+      "grant_type": "refresh_token",
+      "refresh_token": "made-up-token"
+     },
+     "status": 400
+    }
+   ],
+   "result": {
+    "threw": "ApiException",
+    "message": "HTTP-Code: 400\nMessage: An error occurred.\nBody: {\"status\":\"BAD_REFRESH_TOKEN\",\"message\":\"missing or invalid refresh token\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\",\"error\":\"invalid_request\",\"error_description\":\"missing or invalid refresh token\"}\nHeaders: …",
+    "code": 400
+   }
+  },
   "getToken, answer without token_use": {
    "requests": [
     {
@@ -397,6 +449,52 @@
       "code": "lab-code",
       "grant_type": "authorization_code",
       "redirect_uri": "https://app.example.com/callback"
+     },
+     "status": 404
+    }
+   ],
+   "result": {
+    "threw": "ApiException",
+    "message": "HTTP-Code: 404\nMessage: An error occurred.\nBody: {\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}\nHeaders: …",
+    "code": 404
+   }
+  },
+  "tokensApi.create, refresh, v1 as today": {
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/oauth/v1/token",
+     "type": "application/x-www-form-urlencoded",
+     "form": {
+      "client_id": "lab-client-id",
+      "client_secret": "lab-client-secret",
+      "grant_type": "refresh_token",
+      "refresh_token": "lab-refresh-token"
+     },
+     "status": 200
+    }
+   ],
+   "result": {
+    "returned": "TokenResponseIF",
+    "value": {
+     "accessToken": "lab-new-access-token",
+     "refreshToken": "lab-refresh-token",
+     "tokenType": "bearer",
+     "expiresIn": 1800
+    }
+   }
+  },
+  "tokensApi.create, refresh, v1 gone (404, JSON)": {
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/oauth/v1/token",
+     "type": "application/x-www-form-urlencoded",
+     "form": {
+      "client_id": "lab-client-id",
+      "client_secret": "lab-client-secret",
+      "grant_type": "refresh_token",
+      "refresh_token": "lab-refresh-token"
      },
      "status": 404
     }
