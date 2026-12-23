@@ -416,7 +416,11 @@ def test_failed_new_sdks_say_what_the_runs_showed(site):
         assert got["returned"] == {"python": "PublicAccessTokenInfoResponse", "php": "array", "ruby": "Hash"}[f["id"]]
     assert outcome("repro/sdk/ruby-alpha/expect.json", r'our form, lookup, \{"active":false\}, then \.active')["threw"] == "NoMethodError"
     facts = (ROOT / "docs/facts.md").read_text()
-    assert "status 415 for JSON, status 400 for an empty form" in part and "**415**, empty body" in facts and "BAD_GRANT_TYPE" in facts
+    assert "status 415 for JSON, status 400 for an empty form" in part and facts.count("| **415** |") == 2 and "Unsupported Media Type" in facts and "BAD_GRANT_TYPE" in facts
+    # the revocation: Ruby stops too; the stand-in accepts what Python and PHP send, so the page may not say that it works
+    revoke = {f["id"]: outcome(f["expect"], r"revoke_?[tT]oken") for f in failed}
+    assert revoke["ruby"]["threw"] == "NoMatchingPatternError" and "threw" not in revoke["python"] and "threw" not in revoke["php"]
+    assert "Ruby stops there with the same error. Python and PHP gave no error" in part and "on the same registries" not in part
     assert "#send-the-form-yourself" in part and "### Send the form yourself" in readme
 
 
@@ -428,5 +432,5 @@ def test_pages_warn_about_the_new_sdks_that_fail(site):
     assert "Use the new SDK for TypeScript and JavaScript" in sdk
     assert "which are alpha versions, the refresh failed" in flat(shown(pages[b.REFRESH]))
     lookup = flat(shown(pages[b.INTROSPECT]))
-    assert "status 415 and an empty answer" in lookup and "do not send the form, so their lookup fails for a good token too" in lookup
-    assert "it worked with the one for TypeScript, and not with those for Python, PHP and Ruby" in flat(shown(pages[b.VERSIONS]))
+    assert "status 415, “Unsupported Media Type”" in lookup and "empty answer" not in lookup and "do not send the form, so their lookup fails for a good token too" in lookup
+    assert "In our runs against a stand-in, the one for TypeScript got tokens there, and those for Python, PHP and Ruby did not" in flat(shown(pages[b.VERSIONS]))
