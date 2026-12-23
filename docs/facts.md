@@ -51,14 +51,17 @@ All on `https://api.hubapi.com`. The new ones take form-encoded fields in the bo
 
 There are three newer sets: `/oauth/v3/`, `/oauth/2026-03/` and `/oauth/2026-09/`. The v1 notice and the migration guide name 2026-03. HubSpot's "latest" reference already shows 2026-09. We found no switch-off date for v3 OAuth, but v3 paths become unsupported in September 2027 and the migration guide recommends moving from v3 to a dated version.
 
+How long a dated version lasts: HubSpot's [versioning page](https://developers.hubspot.com/docs/developer-tooling/platform/versioning) says "18 months after a version originally went into GA, the version will be considered unsupported", and that unsupported versions "will not receive any bug fixes" ("APIs or apps using these versions may still work"). The same page gives 30 March 2026 for 2026.03 and 8 September 2026 for 2026.09. By our arithmetic, not HubSpot's stated dates, that is about September 2027 for 2026-03 and March 2028 for 2026-09. Our source patches for Better Auth, Auth.js and next-auth v4 (`patches/upstream/`) use 2026-09; the runs in `repro/` use 2026-03. Only the date in the URL differs.
+
 ## What the servers answered (22 December 2026, 23:24 to 23:26 UTC)
 
-Eight requests, all with made-up values. No real app, account or token was used.
+Nine requests, all with made-up values. No real app, account or token was used.
 
 | Request | Answer |
 |---|---|
 | `POST /oauth/v1/token`, made-up code | 400 `{"status":"BAD_AUTH_CODE","message":"missing or unknown auth code","correlationId":"…","error":"invalid_request","error_description":"missing or unknown auth code"}` |
 | `POST /oauth/2026-03/token`, made-up code | 400, same fields and texts |
+| `POST /oauth/2026-09/token`, made-up code (23 December 2026, 00:12 UTC) | 400, same fields and texts |
 | `GET /oauth/v1/access-tokens/…`, made-up token | 400 `{"status":"error","message":"The access token must have the correct format","correlationId":"…"}` |
 | `GET /oauth/v1/refresh-tokens/…`, made-up token | 404 `{"status":"error","message":"resource not found","correlationId":"…"}` |
 | `POST /oauth/2026-03/token/introspect`, made-up app and token | **200** `{"active":false}` |
