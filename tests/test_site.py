@@ -300,6 +300,28 @@ def test_sdk_run_table_says_what_the_runs_showed(site):
                 assert e["threw"] == r["gone"].split(",")[0] and str(e.get("code") or e["status"]) in r["gone"], r["id"]
 
 
+def test_other_pages_name_the_sdk_that_they_mean(site):
+    """There are two sets of SDKs. "The Node SDK throws" and "the SDKs call v3" are true for the older set only."""
+    pages, _ = site
+    t = shown(pages[b.INTROSPECT])
+    sdks = {s["id"]: s for s in FACTS["sdks"]}
+    assert f'@hubspot/api-client {sdks["node"]["latest"]} for Node throws' in t and f'hubspot-api-client {sdks["ruby"]["latest"]} for Ruby returns nil' in t
+    assert "@hubspot/sdk" in t
+    v = shown(pages[b.VERSIONS])
+    assert "older SDKs call it" in v and "new SDKs, still alpha versions, call it" in v
+    assert "2026-03 loses its support in September 2027 too" in shown(pages[b.SDK])
+
+
+def test_refresh_page_says_which_fields_the_sdks_sent(site):
+    pages, _ = site
+    assert "send the four fields that HubSpot's guide asks for" in shown(pages[b.REFRESH])
+    for s in FACTS["sdks"]:
+        cases = json.loads((ROOT / s["ran"]["expect"]).read_text())
+        hits = [c["requests"] for name, c in cases.get("both", cases).items() if re.fullmatch(r"get_?[tT]oken, good refresh token", name)]
+        assert len(hits) == 1 and len(hits[0]) == 1, s["id"]
+        assert hits[0][0]["path"] == "/oauth/v3/token" and set(hits[0][0]["form"]) == {"grant_type", "refresh_token", "client_id", "client_secret"}, s["id"]
+
+
 def test_new_sdks_are_named_as_alpha(site):
     pages, _ = site
     part = pages[b.SDK].split('id="dated"')[1].split("<h2")[0]
