@@ -1,0 +1,133 @@
+diff --git a/packages/core/src/providers/hubspot.ts b/packages/core/src/providers/hubspot.ts
+index a3f39ee019..2915445049 100644
+--- a/packages/core/src/providers/hubspot.ts
++++ b/packages/core/src/providers/hubspot.ts
+@@ -11,7 +11,8 @@
+ import type { OAuthConfig, OAuthUserConfig } from "./index.js"
+ 
+ interface HubSpotProfile extends Record<string, any> {
+-  // https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information
++  // https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens
++  active: boolean
+   user: string
+   user_id: string
+   hub_domain: string
+@@ -55,7 +56,7 @@ interface HubSpotProfile extends Record<string, any> {
+  *
+  * You need to have an APP in your Developer Account as described at https://developers.hubspot.com/docs/api/developer-tools-overview
+  * :::note
+- * HubSpot returns a limited amount of information on the token holder (see [docs](https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information)). One other issue is that the name and profile photo cannot be fetched through API as discussed [here](https://community.hubspot.com/t5/APIs-Integrations/Profile-photo-is-not-retrieved-with-User-API/m-p/325521).
++ * HubSpot returns a limited amount of information on the token holder (see [docs](https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens)). One other issue is that the name and profile photo cannot be fetched through API as discussed [here](https://community.hubspot.com/t5/APIs-Integrations/Profile-photo-is-not-retrieved-with-User-API/m-p/325521).
+  * :::
+  * :::tip
+  *
+@@ -88,16 +89,26 @@ export default function HubSpot<P extends HubSpotProfile>(
+     client: {
+       token_endpoint_auth_method: "client_secret_post",
+     },
+-    token: "https://api.hubapi.com/oauth/v1/token",
++    token: "https://api.hubapi.com/oauth/2026-09/token",
+     userinfo: {
+-      url: "https://api.hubapi.com/oauth/v1/access-tokens",
++      url: "https://api.hubapi.com/oauth/2026-09/token/introspect",
+       async request({ tokens, provider }) {
+-        const url = `${provider.userinfo?.url}/${tokens.access_token}`
+-
+-        return await fetch(url, {
+-          headers: { "Content-Type": "application/json" },
+-          method: "GET",
++        const profile = await fetch(provider.userinfo?.url as URL, {
++          headers: { "Content-Type": "application/x-www-form-urlencoded" },
++          method: "POST",
++          body: new URLSearchParams({
++            client_id: provider.clientId as string,
++            client_secret: provider.clientSecret as string,
++            token: tokens.access_token as string,
++            token_type_hint: "access_token",
++          }),
+         }).then(async (res) => await res.json())
++
++        // HubSpot answers 200 with `active: false` for a token it does not accept
++        if (profile.active !== true)
++          throw new Error("HubSpot did not confirm the access token as active")
++
++        return profile
+       },
+     },
+     profile(profile) {
+diff --git a/packages/core/test/providers/hubspot.test.ts b/packages/core/test/providers/hubspot.test.ts
+new file mode 100644
+index 0000000000..11c73b3620
+--- /dev/null
++++ b/packages/core/test/providers/hubspot.test.ts
+@@ -0,0 +1,70 @@
++import { afterEach, describe, expect, it, vi } from "vitest"
++import HubSpot from "../../src/providers/hubspot"
++
++const mockFetch = (body: unknown) =>
++  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(body))
++
++const endpoint = "https://api.hubapi.com/oauth/2026-09/token/introspect"
++
++function setup() {
++  const provider = HubSpot({ clientId: "id", clientSecret: "secret" }) as any
++  const request = () =>
++    provider.userinfo.request({
++      tokens: { access_token: "tok/with%reserved&chars" },
++      provider: { ...provider, ...provider.options },
++    })
++  return { provider, request }
++}
++
++describe("HubSpot provider", () => {
++  afterEach(() => {
++    vi.restoreAllMocks()
++  })
++
++  it("exchanges the code at the date-versioned token endpoint", () => {
++    expect(setup().provider.token).toBe(
++      "https://api.hubapi.com/oauth/2026-09/token"
++    )
++  })
++
++  it("reads the user from the introspection endpoint", async () => {
++    const fetchMock = mockFetch({
++      active: true,
++      user: "user@example.com",
++      user_id: 4242,
++      hub_id: 99,
++      hub_domain: "example.com",
++    })
++    const { provider, request } = setup()
++
++    const profile = await request()
++
++    expect(fetchMock).toHaveBeenCalledTimes(1)
++    const [url, init] = fetchMock.mock.calls[0]
++    expect(String(url)).toBe(endpoint)
++    expect(init?.method).toBe("POST")
++    expect(new Headers(init?.headers).has("authorization")).toBe(false)
++    const body = new URLSearchParams(String(init?.body))
++    expect(Object.fromEntries(body)).toEqual({
++      client_id: "id",
++      client_secret: "secret",
++      token: "tok/with%reserved&chars",
++      token_type_hint: "access_token",
++    })
++    expect(profile).toMatchObject({ hub_id: 99, hub_domain: "example.com" })
++    expect(provider.profile(profile, {})).toEqual({
++      id: 4242,
++      name: "user@example.com",
++      email: "user@example.com",
++      image: null,
++    })
++  })
++
++  it("refuses a token that HubSpot reports as inactive", async () => {
++    mockFetch({ active: false })
++
++    await expect(setup().request()).rejects.toThrow(
++      "HubSpot did not confirm the access token as active"
++    )
++  })
++})

@@ -1,0 +1,141 @@
+name: upstream-tests
+# Applies our proposed source patches (patches/upstream/) to Better Auth, Auth.js (@auth/core) and next-auth v4 at the
+# exact commit each patch was written against, and runs the projects' own test runner, type check and linters.
+# "Red": the patch's tests against the project's current provider file must fail, in the expected tests only.
+# "Green": the same tests, and the tests around them, with the whole patch applied must pass.
+# HubSpot is mocked in these tests. No secrets, no request to HubSpot is intended, all credentials are made up.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    paths: ["patches/upstream/**.diff", ".github/workflows/upstream-tests.yml"]
+permissions:
+  contents: read
+jobs:
+  upstream:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: better-auth
+            repository: better-auth/better-auth
+            sha: 7da22ade25493792f550ff343969f021d97ee5ec
+            patch: 7da22ad.diff
+            node: "26"
+            provider: packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts
+            build: pnpm turbo build --filter=better-auth^...  # the workspace packages it imports
+            hubspot_tests: >-
+              pnpm vitest packages/better-auth/src/plugins/generic-oauth --run
+              -t "HubSpot Provider Helper" --reporter=default --reporter=json --outputFile.json=/tmp/results.json
+            red_failed: 3
+            red_passed: 1
+            all_tests: pnpm vitest packages/better-auth/src/plugins/generic-oauth --run
+            typecheck: pnpm typecheck
+            lint: |
+              pnpm biome ci --error-on-warnings $CHANGED
+              pnpm cspell --no-progress $CHANGED
+          - project: authjs
+            repository: nextauthjs/next-auth
+            sha: a1a16a5a7780488c7449feece410033f445d0b31
+            patch: a1a16a5.diff
+            node: "22"
+            provider: packages/core/src/providers/hubspot.ts
+            build: pnpm --filter @auth/core build  # generates files the tests import
+            hubspot_tests: >-
+              pnpm --filter @auth/core exec vitest run -c ../utils/vitest.config.ts --coverage.enabled=false
+              test/providers/hubspot.test.ts --reporter=default --reporter=json --outputFile.json=/tmp/results.json
+            red_failed: 3
+            red_passed: 0
+            all_tests: pnpm --filter @auth/core test
+            typecheck: pnpm --filter @auth/core exec tsc --noEmit
+            lint: |
+              pnpm eslint $CHANGED
+              for f in $CHANGED; do pnpm exec prettier $f | diff $f -; done
+          - project: next-auth-v4
+            repository: nextauthjs/next-auth
+            sha: d857eec560fb99c8b18d3b22a2693b849a62d1c3
+            patch: d857eec.diff
+            node: "18"
+            provider: packages/next-auth/src/providers/hubspot.ts
+            build: pnpm --filter next-auth build
+            hubspot_tests: >-
+              pnpm --filter next-auth exec jest --config ./config/jest.config.js --coverage=false
+              tests/hubspot.provider.test.ts --json --outputFile=/tmp/results.json
+            red_failed: 3
+            red_passed: 0
+            all_tests: pnpm --filter next-auth test
+            typecheck: pnpm --filter next-auth exec tsc --project tsconfig.json --noEmit --emitDeclarationOnly false
+            lint: |
+              pnpm --filter next-auth lint
+              for f in $CHANGED; do pnpm exec prettier $f | diff $f -; done
+    defaults:
+      run:
+        working-directory: upstream
+    env:
+      PATCH: ${{ github.workspace }}/lab/patches/upstream/${{ matrix.project }}/${{ matrix.patch }}
+      PROVIDER: ${{ matrix.provider }}
+      BETTER_AUTH_TELEMETRY: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: lab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: upstream
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install with the pnpm version the project names
+        run: |
+          version="$(jq -r .packageManager package.json | sed 's/^pnpm@//; s/+.*//')"
+          npm install --global "pnpm@$version"
+          node --version
+          pnpm --version
+          pnpm install --frozen-lockfile
+      - name: Apply the patch
+        run: |
+          git apply --check "$PATCH"
+          git apply "$PATCH"
+          git add --all --intent-to-add
+          git diff --stat
+          echo "CHANGED=$(git diff --name-only | tr '\n' ' ')" >> "$GITHUB_ENV"
+      - name: Build what the tests need
+        run: ${{ matrix.build }}
+      - name: Red, the new tests against the project's current provider
+        run: |
+          cp "$PROVIDER" /tmp/patched-provider.ts
+          trap 'cp /tmp/patched-provider.ts "$PROVIDER"' EXIT
+          git show "HEAD:$PROVIDER" > "$PROVIDER"
+          grep -n "oauth/v1/" "$PROVIDER"
+          rm -f /tmp/results.json
+          if ${{ matrix.hubspot_tests }}; then
+            echo "::error::the new tests pass without the fix"; exit 1
+          fi
+          jq '{passed: .numPassedTests, failed: .numFailedTests}' /tmp/results.json
+          jq -r '.testResults[].assertionResults[] | select(.status != "pending" and .status != "skipped") | "\(.status): \(.title)"' /tmp/results.json
+          test "$(jq .numFailedTests /tmp/results.json)" = "${{ matrix.red_failed }}"
+          test "$(jq .numPassedTests /tmp/results.json)" = "${{ matrix.red_passed }}"
+      - name: Green, the same tests with the patch
+        run: |
+          rm -f /tmp/results.json
+          ! grep -n "oauth/v1/" "$PROVIDER"
+          ${{ matrix.hubspot_tests }}
+          jq '{passed: .numPassedTests, failed: .numFailedTests}' /tmp/results.json
+          test "$(jq .numFailedTests /tmp/results.json)" = 0
+          test "$(jq .numPassedTests /tmp/results.json)" = "$((${{ matrix.red_failed }} + ${{ matrix.red_passed }}))"
+      - name: The tests around them, with the patch
+        run: ${{ matrix.all_tests }}
+      - name: Lint the changed files
+        if: success() || failure()
+        run: ${{ matrix.lint }}
+      - name: Type check
+        if: success() || failure()
+        run: ${{ matrix.typecheck }}

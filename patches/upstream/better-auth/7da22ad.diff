@@ -1,0 +1,188 @@
+diff --git a/.changeset/hubspot-token-introspection.md b/.changeset/hubspot-token-introspection.md
+new file mode 100644
+index 0000000000..a3f0f028af
+--- /dev/null
++++ b/.changeset/hubspot-token-introspection.md
+@@ -0,0 +1,5 @@
++---
++"better-auth": patch
++---
++
++HubSpot sign-in with the `hubspot()` helper in `genericOAuth` keeps working after HubSpot shuts down its v1 OAuth endpoints on February 16, 2027. The helper now uses HubSpot's date-versioned token and token introspection endpoints. Account IDs do not change.
+diff --git a/packages/better-auth/src/plugins/generic-oauth/generic-oauth.test.ts b/packages/better-auth/src/plugins/generic-oauth/generic-oauth.test.ts
+index 2f0597fd40..32de4df8fc 100644
+--- a/packages/better-auth/src/plugins/generic-oauth/generic-oauth.test.ts
++++ b/packages/better-auth/src/plugins/generic-oauth/generic-oauth.test.ts
+@@ -3714,18 +3714,43 @@ describe("oauth2", async () => {
+ 		});
+ 	});
+ 
++	/**
++	 * @see https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide
++	 */
+ 	describe("HubSpot Provider Helper", () => {
+-		it("sends the access token as a single path segment encoded once", async () => {
+-			const accessToken = "tok/with%reserved";
+-			const requestedPaths: string[] = [];
++		it("exchanges the code at the date-versioned token endpoint", () => {
++			const hubspotConfig = hubspot({
++				clientId: "hubspot-client-id",
++				clientSecret: "hubspot-client-secret",
++			});
++
++			expect(hubspotConfig.tokenUrl).toBe(
++				"https://api.hubapi.com/oauth/2026-09/token",
++			);
++		});
++
++		it("reads the user from the introspection endpoint", async () => {
++			const accessToken = "tok/with%reserved&chars";
++			const requests: {
++				method: string;
++				path: string;
++				authorization: string | null;
++				body: Record<string, string>;
++			}[] = [];
+ 			mswServer.use(
+-				http.get("https://api.hubapi.com/*", ({ request }) => {
+-					requestedPaths.push(new URL(request.url).pathname);
++				http.all("https://api.hubapi.com/*", async ({ request }) => {
++					requests.push({
++						method: request.method,
++						path: new URL(request.url).pathname,
++						authorization: request.headers.get("authorization"),
++						body: Object.fromEntries(new URLSearchParams(await request.text())),
++					});
+ 					return HttpResponse.json({
++						active: true,
+ 						user: "hubspot-user@example.com",
+-						user_id: "4242",
++						user_id: 4242,
+ 						hub_domain: "example.hubspot.com",
+-						hub_id: "99",
++						hub_id: 99,
+ 					});
+ 				}),
+ 			);
+@@ -3736,16 +3761,58 @@ describe("oauth2", async () => {
+ 
+ 			const userInfo = await hubspotConfig.getUserInfo?.({ accessToken });
+ 
+-			expect(requestedPaths).toEqual([
+-				"/oauth/v1/access-tokens/tok%2Fwith%25reserved",
++			expect(requests).toEqual([
++				{
++					method: "POST",
++					path: "/oauth/2026-09/token/introspect",
++					authorization: null,
++					body: {
++						client_id: "hubspot-client-id",
++						client_secret: "hubspot-client-secret",
++						token: accessToken,
++						token_type_hint: "access_token",
++					},
++				},
+ 			]);
+-			expect(userInfo?.id).toBe("4242");
++			expect(userInfo).toEqual({
++				id: 4242,
++				name: "hubspot-user@example.com",
++				email: "hubspot-user@example.com",
++				image: undefined,
++				emailVerified: false,
++			});
++		});
++
++		it("returns null when HubSpot reports the access token as inactive", async () => {
++			const requestedPaths: string[] = [];
++			mswServer.use(
++				http.all("https://api.hubapi.com/*", ({ request }) => {
++					requestedPaths.push(new URL(request.url).pathname);
++					// The user fields make sure `active` alone decides the outcome.
++					return HttpResponse.json({
++						active: false,
++						user: "hubspot-user@example.com",
++						user_id: 4242,
++					});
++				}),
++			);
++			const hubspotConfig = hubspot({
++				clientId: "hubspot-client-id",
++				clientSecret: "hubspot-client-secret",
++			});
++
++			const userInfo = await hubspotConfig.getUserInfo?.({
++				accessToken: "revoked-token",
++			});
++
++			expect(requestedPaths).toEqual(["/oauth/2026-09/token/introspect"]);
++			expect(userInfo).toBeNull();
+ 		});
+ 
+ 		it("returns null without calling HubSpot when the access token is missing", async () => {
+ 			const requestedPaths: string[] = [];
+ 			mswServer.use(
+-				http.get("https://api.hubapi.com/*", ({ request }) => {
++				http.all("https://api.hubapi.com/*", ({ request }) => {
+ 					requestedPaths.push(new URL(request.url).pathname);
+ 					return HttpResponse.json({});
+ 				}),
+diff --git a/packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts b/packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts
+index 2141e3314d..3c3c510b85 100644
+--- a/packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts
++++ b/packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts
+@@ -15,12 +15,13 @@ export interface HubSpotOptions extends BaseOAuthProviderOptions {
+ }
+ 
+ /**
+- * HubSpot access token information response.
+- * Based on: https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information
++ * HubSpot token introspection response.
++ * Based on: https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens
+  *
+  * The API may return additional fields, but we only use the fields needed for user identification.
+  */
+ interface HubSpotProfile extends Record<string, any> {
++	active: boolean;
+ 	user: string;
+ 	user_id: string;
+ 	hub_domain: string;
+@@ -66,18 +67,23 @@ export function hubspot(
+ 		}
+ 
+ 		const { data: profile, error } = await betterFetch<HubSpotProfile>(
+-			"https://api.hubapi.com/oauth/v1/access-tokens/:token",
++			"https://api.hubapi.com/oauth/2026-09/token/introspect",
+ 			{
+-				params: {
+-					token: tokens.accessToken,
+-				},
++				method: "POST",
+ 				headers: {
+-					"Content-Type": "application/json",
++					"Content-Type": "application/x-www-form-urlencoded",
+ 				},
++				body: new URLSearchParams({
++					client_id: options.clientId,
++					client_secret: options.clientSecret ?? "",
++					token: tokens.accessToken,
++					token_type_hint: "access_token",
++				}).toString(),
+ 			},
+ 		);
+ 
+-		if (error || !profile) {
++		// HubSpot answers 200 with `active: false` for a token it does not accept.
++		if (error || profile?.active !== true) {
+ 			return null;
+ 		}
+ 
+@@ -103,7 +109,7 @@ export function hubspot(
+ 		providerId: "hubspot",
+ 		accountSubject: ({ profile }) => profile.id ?? "",
+ 		authorizationUrl: "https://app.hubspot.com/oauth/authorize",
+-		tokenUrl: "https://api.hubapi.com/oauth/v1/token",
++		tokenUrl: "https://api.hubapi.com/oauth/2026-09/token",
+ 		clientId: options.clientId,
+ 		clientSecret: options.clientSecret,
+ 		tokenEndpointAuth: options.tokenEndpointAuth,

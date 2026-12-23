@@ -1,0 +1,144 @@
+diff --git a/packages/next-auth/src/providers/hubspot.ts b/packages/next-auth/src/providers/hubspot.ts
+index b62c159255..7286974fb0 100644
+--- a/packages/next-auth/src/providers/hubspot.ts
++++ b/packages/next-auth/src/providers/hubspot.ts
+@@ -2,7 +2,9 @@ import type { OAuthConfig, OAuthUserConfig } from "."
+ 
+ interface HubSpotProfile extends Record<string, any> {
+   // TODO: figure out additional fields, for now using
+-  // https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information
++  // https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens
++
++  active: boolean
+ 
+   user: string
+   user_id: string
+@@ -13,8 +15,8 @@ interface HubSpotProfile extends Record<string, any> {
+ 
+ const HubSpotConfig = {
+   authorizationUrl: "https://app.hubspot.com/oauth/authorize",
+-  tokenUrl: "https://api.hubapi.com/oauth/v1/token",
+-  profileUrl: "https://api.hubapi.com/oauth/v1/access-tokens",
++  tokenUrl: "https://api.hubapi.com/oauth/2026-09/token",
++  profileUrl: "https://api.hubapi.com/oauth/2026-09/token/introspect",
+ }
+ 
+ export default function HubSpot<P extends HubSpotProfile>(
+@@ -41,16 +43,26 @@ export default function HubSpot<P extends HubSpotProfile>(
+     userinfo: {
+       url: HubSpotConfig.profileUrl,
+       async request(context) {
+-        const url = `${HubSpotConfig.profileUrl}/${context.tokens.access_token}`
+-
+-        const response = await fetch(url, {
++        const response = await fetch(HubSpotConfig.profileUrl, {
+           headers: {
+-            "Content-Type": "application/json",
++            "Content-Type": "application/x-www-form-urlencoded",
+           },
+-          method: "GET",
++          method: "POST",
++          body: new URLSearchParams({
++            client_id: context.provider.clientId as string,
++            client_secret: context.provider.clientSecret as string,
++            token: context.tokens.access_token as string,
++            token_type_hint: "access_token",
++          }),
+         })
+ 
+-        return await response.json()
++        const profile = await response.json()
++
++        // HubSpot answers 200 with `active: false` for a token it does not accept
++        if (profile.active !== true)
++          throw new Error("HubSpot did not confirm the access token as active")
++
++        return profile
+       },
+     },
+     profile(profile) {
+diff --git a/packages/next-auth/tests/hubspot.provider.test.ts b/packages/next-auth/tests/hubspot.provider.test.ts
+new file mode 100644
+index 0000000000..1763e6910f
+--- /dev/null
++++ b/packages/next-auth/tests/hubspot.provider.test.ts
+@@ -0,0 +1,79 @@
++import HubSpot from "../src/providers/hubspot"
++
++const originalFetch = globalThis.fetch
++
++function mockFetch(body: unknown) {
++  const fetchMock = jest.fn(
++    async (_url: unknown, _init?: RequestInit) =>
++      new Response(JSON.stringify(body), {
++        headers: { "Content-Type": "application/json" },
++      })
++  )
++  globalThis.fetch = fetchMock as any
++  return fetchMock
++}
++
++const endpoint = "https://api.hubapi.com/oauth/2026-09/token/introspect"
++
++function setup() {
++  const provider = HubSpot({ clientId: "id", clientSecret: "secret" }) as any
++  const request = () =>
++    provider.userinfo.request({
++      tokens: { access_token: "tok/with%reserved&chars" },
++      provider: { ...provider, ...provider.options },
++    })
++  return { provider, request }
++}
++
++describe("HubSpot provider", () => {
++  afterEach(() => {
++    globalThis.fetch = originalFetch
++  })
++
++  it("exchanges the code at the date-versioned token endpoint", () => {
++    expect(setup().provider.token).toBe(
++      "https://api.hubapi.com/oauth/2026-09/token"
++    )
++  })
++
++  it("reads the user from the introspection endpoint", async () => {
++    const fetchMock = mockFetch({
++      active: true,
++      user: "user@example.com",
++      user_id: 4242,
++      hub_id: 99,
++      hub_domain: "example.com",
++    })
++    const { provider, request } = setup()
++
++    const profile = await request()
++
++    expect(fetchMock).toHaveBeenCalledTimes(1)
++    const [url, init] = fetchMock.mock.calls[0]
++    expect(String(url)).toBe(endpoint)
++    expect(init?.method).toBe("POST")
++    expect(new Headers(init?.headers).has("authorization")).toBe(false)
++    const body = new URLSearchParams(String(init?.body))
++    expect(Object.fromEntries(body)).toEqual({
++      client_id: "id",
++      client_secret: "secret",
++      token: "tok/with%reserved&chars",
++      token_type_hint: "access_token",
++    })
++    expect(profile).toMatchObject({ hub_id: 99, hub_domain: "example.com" })
++    expect(provider.profile(profile, {})).toEqual({
++      id: 4242,
++      name: "user@example.com",
++      email: "user@example.com",
++      image: null,
++    })
++  })
++
++  it("refuses a token that HubSpot reports as inactive", async () => {
++    mockFetch({ active: false })
++
++    await expect(setup().request()).rejects.toThrow(
++      "HubSpot did not confirm the access token as active"
++    )
++  })
++})
