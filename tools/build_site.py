@@ -815,7 +815,7 @@ def introspect_page(data) -> str:
 def versions_page(data) -> str:
     rows = [      # version, who names it, HubSpot's plan, what we tried
         ("v3", f'HubSpot\'s guides for new apps: {link(PLATFORM_GUIDE, "Working with OAuth")} and the {link(QUICKSTART, "quickstart")}. The <a href="../{SDK}">SDKs</a> call it.', "Unsupported after September 2027", "A lookup with made-up values: 200 <code>{\"active\":false}</code>"),
-        ("2026-03", f'The {link(CHANGELOG, "v1 notice")} and the {link(GUIDE, "migration guide")}', "Unsupported from September 2027", "The same answer to the same lookup. <a href=\"../\">All our runs</a> with the fix use this version, against a stand-in"),
+        ("2026-03", f'The {link(CHANGELOG, "v1 notice")} and the {link(GUIDE, "migration guide")}', "Unsupported from September 2027", "The same answer to the same lookup. <a href=\"../\">Our sign-in runs</a> with the fix use this version, against a stand-in. Our patches for the source code of Better Auth, Auth.js and next-auth use 2026-09, tested with a mock of HubSpot"),
         ("2026-09", f'The newest {link(LATEST_GUIDE, "OAuth guide")} and API reference', "Unsupported from March 2028", "The same answer to the same lookup. A made-up code at its token address: status 400, with the same fields and texts as on 2026-03"),
     ]
     trs = "".join(f'<tr><th scope="row"><code>/oauth/{v}/</code></th><td data-label="Who names it">{a}</td><td data-label="HubSpot\'s plan">{b}</td><td data-label="What we tried">{c}</td></tr>' for v, a, b, c in rows)
