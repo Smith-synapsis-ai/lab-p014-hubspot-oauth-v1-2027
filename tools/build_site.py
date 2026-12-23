@@ -408,7 +408,7 @@ def fix_page(data) -> str:
 {pre(f["betterown"].rstrip())}
 <p>Then use it where you now use <code>hubspot()</code>:</p>
 {pre('import { hubspot202603 } from "./hubspot-2026-03.mjs"' + chr(10) * 2 + 'genericOAuth({ config: [ hubspot202603({ clientId, clientSecret }) ] })')}
-<p>In our run, a person who had signed in before the change kept the same user and the same account. With only the token address changed, the sign-in stops with <a href="../{E_BA_USER}"><code>error=unable_to_get_user_info</code></a>. Better Auth sends a <code>code_verifier</code> too, so here also: try one real sign-in.</p>
+<p>In our run, a person who had signed in before the change kept the same user and the same account. With only the token address changed and v1 switched off, the sign-in stops with <a href="../{E_BA_USER}"><code>error=unable_to_get_user_info</code></a>. Better Auth sends a <code>code_verifier</code> too, so here also: try one real sign-in.</p>
 <h3>As a patch</h3>
 <p>For version 1.7.31 ({link(patch("repro/js/better-auth/patch/better-auth-1.7.31.diff"), "download")}). Apply it with <code>patch -p1 -d node_modules/better-auth &lt; better-auth-1.7.31.diff</code>. It changes the built file of the helper, not the TypeScript source.</p>
 {diff(f["better"])}
@@ -556,7 +556,7 @@ def better_code_page(data) -> str:
         "HubSpot sign-in in Better Auth: error=invalid_code, Failed to validate authorization code",
         "Better Auth sends the user back with ?error=invalid_code after HubSpot login, and the code is not the problem. From 16 February 2027 the cause can be the end of HubSpot OAuth v1. The reason and a tested fix.",
         "When HubSpot's v1 OAuth endpoints stop, sign-in with the <code>hubspot()</code> helper of Better Auth will fail. In our run with <code>better-auth</code> 1.7.31 it ended with this error. The text blames the code, but the code was fine: the address that takes it was gone.",
-        f"""<p>In production the user lands on {x("/api/auth/error?error=invalid_code")} and is sent from there to the home page of your app, {x("/?error=invalid_code")}. There is no message unless your app shows one.</p>
+        f"""<p>In production the user lands on {x("/api/auth/error?error=invalid_code")} and is sent from there to the home page of your app, {x("/?error=invalid_code")}. There is no message unless your app shows one. If you have set your own error page in Better Auth, the user goes there instead (we read that in the code).</p>
 <p>The server log says:</p>
 {msg("ERROR [Better Auth]: Failed to validate authorization code {" + chr(10) + "  status: 404," + chr(10) + "  message: 'stand-in: v1 is gone'," + chr(10) + "  statusText: 'Not Found'" + chr(10) + "}")}
 <p>The part between the braces is the answer of the server, so here it is the text of our stand-in. With 401, or with a 404 that was an HTML page, that part was different and the user landed in the same place.</p>
@@ -564,7 +564,7 @@ def better_code_page(data) -> str:
 {msg("ERROR Something went wrong CODE: invalid_code We encountered an unexpected error. Please try again or return to the home page.")}""",
         "<p>The helper asks <code>https://api.hubapi.com/oauth/v1/token</code> for the token. Better Auth uses <code>invalid_code</code> for a token request that fails, whatever the reason. So look at <code>status</code> in the log line, not at the name of the error.</p>"
         "<p>The same name can also mean a real problem with the code, the client secret or the redirect address. The log line does not show the address that was called, so look for <code>/oauth/v1/</code> in the version of the helper that you use.</p>",
-        BA_FIX + f'<p>With only a new token address, the next call fails: <a href="../../{E_BA_USER}"><code>error=unable_to_get_user_info</code></a>.</p>',
+        BA_FIX + f'<p>With only a new token address, the next call fails when v1 is gone: <a href="../../{E_BA_USER}"><code>error=unable_to_get_user_info</code></a>.</p>',
         ["Better Auth", "invalid_code", "generic OAuth plugin", "HubSpot OAuth v1"], answer="404 or 401")
 
 
@@ -574,7 +574,7 @@ def better_user_page(data) -> str:
         "HubSpot sign-in in Better Auth: error=unable_to_get_user_info, Unable to get user info",
         "You changed the HubSpot token URL in Better Auth, and now users land on ?error=unable_to_get_user_info. The profile call is still on OAuth v1, or HubSpot answered active: false. The reason and a tested fix.",
         "Better Auth got a token from HubSpot, but not the user. We saw this error in two cases with <code>better-auth</code> 1.7.31: only the token address was changed and v1 was gone, or HubSpot's new lookup answered <code>{\"active\":false}</code>.",
-        f"""<p>In production the user lands on {x("/api/auth/error?error=unable_to_get_user_info")} and is sent from there to the home page of your app, {x("/?error=unable_to_get_user_info")}.</p>
+        f"""<p>In production the user lands on {x("/api/auth/error?error=unable_to_get_user_info")} and is sent from there to the home page of your app, {x("/?error=unable_to_get_user_info")}. If you have set your own error page in Better Auth, the user goes there instead (we read that in the code).</p>
 <p>The server log has one line, without a status and without an address:</p>
 {msg("ERROR [Better Auth]: Unable to get user info")}
 <h2 id="when">When it appears</h2>
