@@ -1,0 +1,23 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    ethon (0.19.2)
+      ffi (>= 1.15.0)
+      logger
+    ffi (1.17.4-x86_64-linux-gnu)
+    hubspot-api-client (20.1.0)
+      json (~> 2.1, >= 2.1.0)
+      typhoeus (>= 1.4.0)
+    json (2.21.2)
+    logger (1.7.0)
+    typhoeus (1.8.0)
+      ethon (>= 0.19.2, < 0.20.0)
+
+PLATFORMS
+  x86_64-linux-gnu
+
+DEPENDENCIES
+  hubspot-api-client (= 20.1.0)
+
+BUNDLED WITH
+   2.4.20

@@ -43,14 +43,13 @@ jobs:
         if: matrix.sdk == 'php'
         run: |
           composer install --no-interaction --no-progress --no-scripts --no-plugins
-          cat composer.lock
       - name: Install, Ruby
         if: matrix.sdk == 'ruby'
         run: |
           sudo apt-get install -y -qq ruby-dev ruby-bundler > /dev/null
           bundle config set --local path "$RUNNER_TEMP/gems"
+          bundle config set --local frozen true
           bundle install
-          cat Gemfile.lock
       - name: Install, TypeScript
         if: matrix.sdk == 'typescript'
         run: npm ci --ignore-scripts --no-audit --no-fund

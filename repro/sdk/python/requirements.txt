@@ -1,1 +1,10 @@
+# Made by pip freeze in the first run, on GitHub's runner.
+certifi==2026.11.20
+charset-normalizer==3.5.3
 hubspot-api-client==13.0.0
+idna==3.22
+python-dateutil==4.0.0
+requests==2.34.2
+six==1.17.0
+tzdata==2026.6
+urllib3==2.8.1
