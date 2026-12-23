@@ -1,6 +1,6 @@
 name: upstream-tests
 # Applies our proposed source patches (patches/upstream/) to Better Auth, Auth.js (@auth/core) and next-auth v4 at the
-# exact commit each patch was written against, and runs the projects' own test runner, type check and linters.
+# exact commit each patch was written against (this temporary branch: Better Auth only, at main 8500328 of 23 Dec 2026), and runs the projects' own test runner, type check and linters.
 # "Red": the patch's tests against the project's current provider file must fail, in the expected tests only.
 # "Green": the same tests, and the tests around them, with the whole patch applied must pass.
 # HubSpot is mocked in these tests. No secrets, no request to HubSpot is intended, all credentials are made up.
@@ -22,7 +22,7 @@ jobs:
         include:
           - project: better-auth
             repository: better-auth/better-auth
-            sha: 7da22ade25493792f550ff343969f021d97ee5ec
+            sha: 8500328138e805c6b02d3468984cb5aa30fd02eb
             patch: 7da22ad.diff
             node: "26"
             provider: packages/better-auth/src/plugins/generic-oauth/providers/hubspot.ts
@@ -37,40 +37,6 @@ jobs:
             lint: |
               pnpm biome ci --error-on-warnings $CHANGED
               pnpm cspell --no-progress $CHANGED
-          - project: authjs
-            repository: nextauthjs/next-auth
-            sha: a1a16a5a7780488c7449feece410033f445d0b31
-            patch: a1a16a5.diff
-            node: "22"
-            provider: packages/core/src/providers/hubspot.ts
-            build: pnpm --filter @auth/core build  # generates files the tests import
-            hubspot_tests: >-
-              pnpm --filter @auth/core exec vitest run -c ../utils/vitest.config.ts --coverage.enabled=false
-              test/providers/hubspot.test.ts --reporter=default --reporter=json --outputFile.json=/tmp/results.json
-            red_failed: 3
-            red_passed: 0
-            all_tests: pnpm --filter @auth/core test
-            typecheck: pnpm --filter @auth/core exec tsc --noEmit
-            lint: |
-              pnpm eslint $CHANGED
-              for f in $CHANGED; do pnpm exec prettier $f | diff $f -; done
-          - project: next-auth-v4
-            repository: nextauthjs/next-auth
-            sha: d857eec560fb99c8b18d3b22a2693b849a62d1c3
-            patch: d857eec.diff
-            node: "18"
-            provider: packages/next-auth/src/providers/hubspot.ts
-            build: pnpm --filter next-auth build
-            hubspot_tests: >-
-              pnpm --filter next-auth exec jest --config ./config/jest.config.js --coverage=false
-              tests/hubspot.provider.test.ts --json --outputFile=/tmp/results.json
-            red_failed: 3
-            red_passed: 0
-            all_tests: pnpm --filter next-auth test
-            typecheck: pnpm --filter next-auth exec tsc --project tsconfig.json --noEmit --emitDeclarationOnly false
-            lint: |
-              pnpm --filter next-auth lint
-              for f in $CHANGED; do pnpm exec prettier $f | diff $f -; done
     defaults:
       run:
         working-directory: upstream
