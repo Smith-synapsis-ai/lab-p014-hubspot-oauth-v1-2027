@@ -35,11 +35,13 @@ HubSpot takes the fields of the OAuth calls as a form (`application/x-www-form-u
 
 | New SDK | What it sends for a token, a refresh and a lookup | What your code gets | The line |
 |---|---|---|---|
-| Python, `hubspot-sdk` 0.1.0a9 | the fields as JSON | `APIStatusError: Error code: 415` | `hubspot_sdk/_base_client.py`, lines 565 and 675: the content type is always JSON, `resources/auth/oauth.py` sets no other |
-| PHP, `hubspot/sdk` 0.1.0-alpha.9 | the content type of a form, and an empty body | `BadRequestException`, status 400 | `src/Core/Util.php`, `withSetBody`: it knows JSON, multipart, resources and strings; for the rest, line 319 returns the request without a body |
+| Python, `hubspot-sdk` 0.1.0a9 | the fields as JSON | `APIStatusError`, status 415 | `hubspot_sdk/_base_client.py`, lines 565 and 675: JSON is the default, and `resources/auth/oauth.py` sets no other content type |
+| PHP, `hubspot/sdk` 0.1.0-alpha.9 | the content type of a form, and an empty body | `BadRequestException`, status 400 | `src/Core/Util.php`, `withSetBody`: it knows streams, JSON, multipart, resources and strings; for the rest, line 319 returns the request without a body |
 | Ruby, `hubspot-sdk` 0.1.0.pre.alpha.9 | nothing | `NoMatchingPatternError` | `lib/hubspot_sdk/internal/util.rb`, `encode_content`, leaves the fields as a `Hash`, and `internal/transport/pooled_net_requester.rb`, line 76, has no case for a `Hash` |
 
 All nine token and lookup calls that we made with each SDK's own methods ended that way, also with a good code, a good refresh token and an active token. Our stand-in refused JSON and the empty form because the real HubSpot did, for made-up values, on 23 December 2026: 415 and 400 ([what we asked and got](../../docs/facts.md)). For Go, somebody reported the same 415 to HubSpot on 8 July 2026, and 200 for a form: [issue](https://github.com/HubSpot/hubspot-sdk-go/issues/7). The new SDKs for Go and Java send JSON (read in the code of Go v0.1.0-alpha.5 and Java 0.1.0-alpha.8, not run).
+
+The text of the Python error was `Error code: 415` in our run, because our stand-in sends no body with it. The real HubSpot sent an HTML page in one of our two checks; the SDK then takes that page as the text (`_base_client.py`, line 422). So check `status_code`, not the text.
 
 **The revocation** has the same fault: Python sends JSON, PHP sends no fields, Ruby stops. Python and PHP gave no error in our run, but our stand-in does not look at the fields of a revocation, and we did not ask HubSpot. Do not trust it.
 
@@ -102,8 +104,9 @@ The Ruby SDK also adds `?hapikey` to each address if you do not give it a develo
 |---|---|---|
 | [51241946919](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241946919) | Python 3.12.3 with httpx 0.29.0; PHP 8.3.6 with guzzle 7.19.1; Ruby 3.2.3 | 21 of 21, 25 of 25, 22 of 22 calls as described |
 | [51241052497](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241052497), the first one | the same | 21 of 21, 25 of 25, **0 of 22** |
+| [51241777482](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241777482), the second one | the same, with a corrected `expect.json` for Ruby and a corrected stand-in | 21 of 21, 25 of 25, **20 of 22** |
 
-For Ruby we had made two mistakes in reading, and corrected `expect.json`: we expected the SDK to wrap the `NoMatchingPatternError` in its own `APIConnectionError` (`pooled_net_requester.rb`, line 181, looks as if it does), and we had not seen `?hapikey`, which our stand-in then did not know.
+For Ruby we had made two mistakes in reading, and corrected `expect.json`: we expected the SDK to wrap the `NoMatchingPatternError` in its own `APIConnectionError` (`pooled_net_requester.rb`, line 181, looks as if it does), and we had not seen `?hapikey`, which our stand-in then did not know. In the second run two cases were still different, because our correction had put `?hapikey` into their addresses twice. The files for Python and PHP did not change after the first run.
 
 ## The older SDKs for Python, PHP and Ruby: what to know
 

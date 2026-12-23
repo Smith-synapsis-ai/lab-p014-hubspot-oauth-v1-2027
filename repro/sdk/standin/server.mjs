@@ -5,7 +5,8 @@
 //     "gonehtml" v1 answers 404 with an HTML page
 //     "strict"   v1 as today, and the token call and the lookup of /oauth/2026-03/ also refuse what api.hubapi.com
 //                refused on 23 December 2026, 03:43 to 03:44 UTC, for made-up values (docs/facts.md):
-//                a JSON body gets 415 with an empty body, a form without a grant_type gets 400 BAD_GRANT_TYPE.
+//                a JSON body gets 415 (here without a body; HubSpot also sent an HTML page with it),
+//                a form without a grant_type gets 400 BAD_GRANT_TYPE.
 //                We did not ask HubSpot about a revoke like that, so here the revoke answers as in the other modes.
 //                The token "lab-access-token-all-fields" exists in this mode only: the guide's example plus
 //                "installingUserId" and "isServiceAccount", which HubSpot's new SDKs list as required.
