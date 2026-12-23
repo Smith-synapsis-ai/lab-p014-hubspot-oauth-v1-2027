@@ -83,6 +83,18 @@ So this made-up refresh token of a made-up app got `BAD_REFRESH_TOKEN` on all fo
 
 The form of the answer can change what a user reads. In [our runs against a stand-in](../repro/py/README.md), social-auth-core shows "Authentication configuration is invalid." (status 500) when the refused v1 token call has an `error` field, and "The authentication provider rejected the request." (status 502) when it has none. The page of django-allauth was the same in both cases.
 
+**JSON instead of a form, 23 December 2026, 03:43 to 03:44 UTC.** Five requests with made-up values, the first one as a control:
+
+| Request | Answer |
+|---|---|
+| `POST /oauth/2026-03/token/introspect`, the fields as a form | 200 `{"active":false}` |
+| `POST /oauth/2026-03/token/introspect`, the same fields as JSON (`Content-Type: application/json`) | **415**, empty body |
+| `POST /oauth/2026-03/token`, `grant_type=refresh_token`, as JSON | **415**, empty body |
+| `POST /oauth/2026-03/token`, with the form's `Content-Type` and an empty body | 400 `{"status":"BAD_GRANT_TYPE","message":"missing or unknown grant type","correlationId":"…","error":"invalid_request","error_description":"missing or unknown grant type"}` |
+| `POST /oauth/2026-03/token/introspect`, with the form's `Content-Type` and an empty body | 400, the same text as without `client_id` and `client_secret` |
+
+We did not send a revoke, and we could not try real values.
+
 ## How much code has the old URL in it
 
 GitHub code search, 22 December 2026, 23:26 to 23:38 UTC. These are files, not projects: copies, forks, documentation and vendored libraries are included. We looked at the first page of results only.

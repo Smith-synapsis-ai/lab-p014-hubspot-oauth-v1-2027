@@ -1,0 +1,5 @@
+# HubSpot's new Ruby SDK (alpha) against a stand-in for api.hubapi.com.
+# Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+source 'https://rubygems.org'
+
+gem 'hubspot-sdk', '0.1.0.pre.alpha.9'

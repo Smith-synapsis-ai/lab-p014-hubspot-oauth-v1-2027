@@ -1,0 +1,611 @@
+{
+ "introspectToken, active access token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"error\",\n        \"message\": \"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "introspectToken, active refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"error\",\n        \"message\": \"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "introspectToken, {\"active\":false}": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"error\",\n        \"message\": \"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "introspectToken, no client secret": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"error\",\n        \"message\": \"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "createToken, good code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_GRANT_TYPE\",\n        \"message\": \"missing or unknown grant type\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or unknown grant type\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "createToken, unknown code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_GRANT_TYPE\",\n        \"message\": \"missing or unknown grant type\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or unknown grant type\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "createToken, good refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_GRANT_TYPE\",\n        \"message\": \"missing or unknown grant type\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or unknown grant type\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "createToken, unknown refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_GRANT_TYPE\",\n        \"message\": \"missing or unknown grant type\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or unknown grant type\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "createToken, answer without token_use": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_GRANT_TYPE\",\n        \"message\": \"missing or unknown grant type\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or unknown grant type\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "revokeToken": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/revoke",
+    "type": "application/x-www-form-urlencoded",
+    "form": {},
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "string",
+   "value": ""
+  }
+ },
+ "our form, lookup, active access token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicRefreshTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-access-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "signed_access_token": {
+     "expiresAt": 1769213087721,
+     "scopes": "x",
+     "hubId": 1234567,
+     "userId": 222222,
+     "appId": 111111,
+     "signature": "x",
+     "scopeToScopeGroupPks": "x",
+     "newSignature": "x",
+     "hublet": "na1",
+     "trialScopes": "",
+     "trialScopeToScopeGroupPks": "",
+     "isUserLevel": false,
+     "isPrivateDistribution": true
+    },
+    "expires_in": 1789,
+    "is_private_distribution": true,
+    "token_use": "access_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "our form, lookup, active access token, all fields": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-access-token-all-fields",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicAccessTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-access-token-all-fields",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "signed_access_token": {
+     "expiresAt": 1769213087721,
+     "scopes": "x",
+     "hubId": 1234567,
+     "userId": 222222,
+     "appId": 111111,
+     "signature": "x",
+     "scopeToScopeGroupPks": "x",
+     "newSignature": "x",
+     "hublet": "na1",
+     "trialScopes": "",
+     "trialScopeToScopeGroupPks": "",
+     "isUserLevel": false,
+     "isPrivateDistribution": true,
+     "installingUserId": 222222,
+     "isServiceAccount": false
+    },
+    "expires_in": 1789,
+    "is_private_distribution": true,
+    "token_use": "access_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "our form, lookup, active refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicRefreshTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-refresh-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "token_use": "refresh_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "our form, lookup, {\"active\":false}": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "made-up-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "array",
+   "value": {
+    "active": false
+   }
+  }
+ },
+ "our form, lookup, no client secret": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"error\",\n        \"message\": \"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "our form, token, good code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "AccessTokenResponse",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "our form, token, unknown code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "made-up-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_AUTH_CODE\",\n        \"message\": \"missing or unknown auth code\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or unknown auth code\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "our form, token, good refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "lab-refresh-token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "AccessTokenResponse",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-new-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "our form, token, unknown refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "made-up-token"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestException",
+   "message": "HubSpotSDK Bad Request Exception\n{\n    \"status\": 400,\n    \"body\": {\n        \"status\": \"BAD_REFRESH_TOKEN\",\n        \"message\": \"missing or invalid refresh token\",\n        \"correlationId\": \"00000000-0000-0000-0000-000000000000\",\n        \"error\": \"invalid_request\",\n        \"error_description\": \"missing or invalid refresh token\"\n    }\n}",
+   "status": 400
+  }
+ },
+ "our form, token, answer without token_use": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code-guide-example",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "array",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800
+   }
+  }
+ },
+ "our form, revoke": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/revoke",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "string",
+   "value": ""
+  }
+ },
+ "form put back, introspectToken, active refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicRefreshTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-refresh-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "token_use": "refresh_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "form put back, introspectToken, {\"active\":false}": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "made-up-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "threw": "TypeError",
+   "message": "HubSpotSDK\\Services\\Auth\\OAuthService::introspectToken(): Return value must be of type HubSpotSDK\\Auth\\OAuth\\PublicAccessTokenInfoResponse|HubSpotSDK\\Auth\\OAuth\\PublicRefreshTokenInfoResponse, array returned",
+   "at": "hubspot/sdk/src/Services/Auth/OAuthService.php:104"
+  }
+ },
+ "form put back, createToken, good code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "AccessTokenResponse",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "form put back, createToken, answer without token_use": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code-guide-example",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "threw": "TypeError",
+   "message": "HubSpotSDK\\Services\\Auth\\OAuthService::createToken(): Return value must be of type HubSpotSDK\\Auth\\OAuth\\AccessTokenResponse|HubSpotSDK\\Auth\\OAuth\\ClientCredentialsTokenResponse, array returned",
+   "at": "hubspot/sdk/src/Services/Auth/OAuthService.php:73"
+  }
+ }
+}

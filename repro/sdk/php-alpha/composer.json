@@ -1,0 +1,9 @@
+{
+    "name": "smith-lab/lab-p014-repro-sdk-php-alpha",
+    "description": "HubSpot's new PHP SDK (alpha) against a stand-in for api.hubapi.com. Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).",
+    "license": "MIT",
+    "require": {
+        "guzzlehttp/guzzle": "7.19.1",
+        "hubspot/sdk": "0.1.0-alpha.9"
+    }
+}

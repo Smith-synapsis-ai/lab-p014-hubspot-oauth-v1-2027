@@ -14,6 +14,7 @@ on:
       - "!repro/sdk/php/**"
       - "!repro/sdk/ruby/**"
       - "!repro/sdk/typescript/**"
+      - "!repro/sdk/*-alpha/**"
       - .github/workflows/repro-sdk.yml
 permissions:
   contents: read

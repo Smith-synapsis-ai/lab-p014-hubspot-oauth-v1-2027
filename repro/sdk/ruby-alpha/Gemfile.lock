@@ -1,0 +1,18 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    cgi (0.5.2)
+    connection_pool (3.0.3)
+    hubspot-sdk (0.1.0.pre.alpha.9)
+      cgi
+      connection_pool
+
+PLATFORMS
+  ruby
+  x86_64-linux-gnu
+
+DEPENDENCIES
+  hubspot-sdk (= 0.1.0.pre.alpha.9)
+
+BUNDLED WITH
+   2.4.20

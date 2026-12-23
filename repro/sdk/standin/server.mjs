@@ -3,6 +3,12 @@
 // v1: "today"    v1 answers as in December 2026
 //     "gone"     v1 answers 404 with a small JSON body
 //     "gonehtml" v1 answers 404 with an HTML page
+//     "strict"   v1 as today, and the token call and the lookup of /oauth/2026-03/ also refuse what api.hubapi.com
+//                refused on 23 December 2026, 03:43 to 03:44 UTC, for made-up values (docs/facts.md):
+//                a JSON body gets 415 with an empty body, a form without a grant_type gets 400 BAD_GRANT_TYPE.
+//                We did not ask HubSpot about a revoke like that, so here the revoke answers as in the other modes.
+//                The token "lab-access-token-all-fields" exists in this mode only: the guide's example plus
+//                "installingUserId" and "isServiceAccount", which HubSpot's new SDKs list as required.
 // HubSpot has NOT said which status or body v1 will return after 16 February 2027, only that calls "will begin
 // returning errors". The two "gone" modes are our guesses.
 //
@@ -46,12 +52,18 @@ const ACTIVE = {
   },
 }
 
+const ALL_FIELDS = { ...ACTIVE['lab-access-token'], token: 'lab-access-token-all-fields' }
+ALL_FIELDS.signed_access_token = { ...ALL_FIELDS.signed_access_token, installingUserId: 222222, isServiceAccount: false }
+
 const json = (status, body) => ({ status, type: JSON_TYPE, body: JSON.stringify(body) })
 const badCode = () => json(400, { status: 'BAD_AUTH_CODE', message: 'missing or unknown auth code',
   correlationId: CORRELATION, error: 'invalid_request', error_description: 'missing or unknown auth code' })
 
 const badRefresh = () => json(400, { status: 'BAD_REFRESH_TOKEN', message: 'missing or invalid refresh token',
   correlationId: CORRELATION, error: 'invalid_request', error_description: 'missing or invalid refresh token' })
+
+const badGrant = () => json(400, { status: 'BAD_GRANT_TYPE', message: 'missing or unknown grant type',
+  correlationId: CORRELATION, error: 'invalid_request', error_description: 'missing or unknown grant type' })
 
 function exchange(form, tokens) {
   const app = form.client_id === APP.id && form.client_secret === APP.secret
@@ -63,7 +75,7 @@ function exchange(form, tokens) {
   return known && tokens[form.code] ? json(200, tokens[form.code]) : badCode()
 }
 
-function answer(v1, method, path, form) {
+function answer(v1, method, path, form, isForm) {
   if (path.startsWith('/oauth/v1/')) {
     if (v1 === 'gone') return json(404, { status: 'error', message: 'stand-in: v1 is gone' })
     if (v1 === 'gonehtml') return { status: 404, type: HTML_TYPE, body: '<html><body><h2>HTTP ERROR 404</h2></body></html>' }
@@ -75,6 +87,8 @@ function answer(v1, method, path, form) {
   }
   const [, job] = path.match(/^\/oauth\/(?:v3|2026-03)\/(token|token\/introspect|token\/revoke)$/) ?? []
   if (method !== 'POST' || !job) return { status: 404, type: HTML_TYPE, body: '<html><body><h2>HTTP ERROR 404</h2></body></html>' }
+  if (v1 === 'strict' && job !== 'token/revoke' && !isForm) return { status: 415, body: '' }
+  if (v1 === 'strict' && job === 'token' && !form.grant_type) return badGrant()
   if (job === 'token') {
     return exchange(form, { 'lab-code': { ...GUIDE_TOKENS, token_use: 'access_token' }, 'lab-code-guide-example': GUIDE_TOKENS })
   }
@@ -83,7 +97,8 @@ function answer(v1, method, path, form) {
     return json(400, { status: 'error', message: 'Invalid request. The following x-www-form-urlencoded parameters are ' +
       'required: client_id, client_secret, token', correlationId: CORRELATION })
   }
-  const known = form.client_id === APP.id && form.client_secret === APP.secret && ACTIVE[form.token]
+  const active = v1 === 'strict' ? { ...ACTIVE, [ALL_FIELDS.token]: ALL_FIELDS } : ACTIVE
+  const known = form.client_id === APP.id && form.client_secret === APP.secret && active[form.token]
   return json(200, known || { active: false })
 }
 
@@ -97,9 +112,9 @@ export async function start(v1, port = 0) {
     const isForm = (type ?? '').startsWith('application/x-www-form-urlencoded')
     const form = isForm ? Object.fromEntries(new URLSearchParams(raw)) : {}
     const { authorization } = req.headers
-    const { status, type: kind, body } = answer(v1, req.method, req.url, form)
+    const { status, type: kind, body } = answer(v1, req.method, req.url, form, isForm)
     requests.push({ method: req.method, path: req.url, ...(type && { type }), ...(authorization && { authorization }),
-      ...(isForm && { form }), status })
+      ...(isForm && { form }), ...(v1 === 'strict' && !isForm && raw && { body: raw }), status })
     res.writeHead(status, { ...(kind && { 'Content-Type': kind }), 'Content-Length': Buffer.byteLength(body) })
     res.end(body)
   })

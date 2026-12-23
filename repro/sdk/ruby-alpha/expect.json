@@ -1,0 +1,461 @@
+{
+ "introspect_token, active access token": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "introspect_token, active refresh token": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "introspect_token, {\"active\":false}": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "introspect_token, no client secret": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "create_token, good code": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "create_token, unknown code": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "create_token, good refresh token": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "create_token, unknown refresh token": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "create_token, answer without token_use": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "revoke_token": {
+  "requests": [],
+  "result": {
+   "threw": "APIConnectionError",
+   "message": "Connection error.",
+   "cause": "NoMatchingPatternError"
+  }
+ },
+ "our form, lookup, active access token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicRefreshTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-access-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "signed_access_token": {
+     "expiresAt": 1769213087721,
+     "scopes": "x",
+     "hubId": 1234567,
+     "userId": 222222,
+     "appId": 111111,
+     "signature": "x",
+     "scopeToScopeGroupPks": "x",
+     "newSignature": "x",
+     "hublet": "na1",
+     "trialScopes": "",
+     "trialScopeToScopeGroupPks": "",
+     "isUserLevel": false,
+     "isPrivateDistribution": true
+    },
+    "expires_in": 1789,
+    "is_private_distribution": true,
+    "token_use": "access_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "our form, lookup, active access token, all fields": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-access-token-all-fields",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicAccessTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-access-token-all-fields",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "signed_access_token": {
+     "expires_at": 1769213087721,
+     "scopes": "x",
+     "hub_id": 1234567,
+     "user_id": 222222,
+     "app_id": 111111,
+     "signature": "x",
+     "scope_to_scope_group_pks": "x",
+     "new_signature": "x",
+     "hublet": "na1",
+     "trial_scopes": "",
+     "trial_scope_to_scope_group_pks": "",
+     "is_user_level": false,
+     "is_private_distribution": true,
+     "installing_user_id": 222222,
+     "is_service_account": false
+    },
+    "expires_in": 1789,
+    "is_private_distribution": true,
+    "token_use": "access_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "our form, lookup, active refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "PublicRefreshTokenInfoResponse",
+   "value": {
+    "active": true,
+    "token": "lab-refresh-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "token_use": "refresh_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "our form, lookup, {\"active\":false}": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "made-up-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "Hash",
+   "value": {
+    "active": false
+   }
+  }
+ },
+ "our form, lookup, {\"active\":false}, then .active": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "made-up-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "threw": "NoMethodError",
+   "message": "undefined method `active' for {:active=>false}:Hash"
+  }
+ },
+ "our form, lookup, no client secret": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestError",
+   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token/introspect\", :status=>400, :body=>{:status=>\"error\", :message=>\"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\", :correlationId=>\"00000000-0000-0000-0000-000000000000\"}}",
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token",
+    "correlationId": "00000000-0000-0000-0000-000000000000"
+   }
+  }
+ },
+ "our form, token, good code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "AccessTokenResponse",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "our form, token, unknown code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "made-up-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestError",
+   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token\", :status=>400, :body=>{:status=>\"BAD_AUTH_CODE\", :message=>\"missing or unknown auth code\", :correlationId=>\"00000000-0000-0000-0000-000000000000\", :error=>\"invalid_request\", :error_description=>\"missing or unknown auth code\"}}",
+   "status": 400,
+   "body": {
+    "status": "BAD_AUTH_CODE",
+    "message": "missing or unknown auth code",
+    "correlationId": "00000000-0000-0000-0000-000000000000",
+    "error": "invalid_request",
+    "error_description": "missing or unknown auth code"
+   }
+  }
+ },
+ "our form, token, good refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "lab-refresh-token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "AccessTokenResponse",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-new-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "our form, token, unknown refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "made-up-token"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "BadRequestError",
+   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token\", :status=>400, :body=>{:status=>\"BAD_REFRESH_TOKEN\", :message=>\"missing or invalid refresh token\", :correlationId=>\"00000000-0000-0000-0000-000000000000\", :error=>\"invalid_request\", :error_description=>\"missing or invalid refresh token\"}}",
+   "status": 400,
+   "body": {
+    "status": "BAD_REFRESH_TOKEN",
+    "message": "missing or invalid refresh token",
+    "correlationId": "00000000-0000-0000-0000-000000000000",
+    "error": "invalid_request",
+    "error_description": "missing or invalid refresh token"
+   }
+  }
+ },
+ "our form, token, answer without token_use": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code-guide-example",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "Hash",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800
+   }
+  }
+ },
+ "our form, revoke": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/revoke",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "StringIO",
+   "value": ""
+  }
+ }
+}
