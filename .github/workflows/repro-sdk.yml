@@ -1,0 +1,36 @@
+name: repro-sdk
+# Calls the OAuth methods of HubSpot's Node SDK, @hubspot/api-client, against a stand-in for api.hubapi.com.
+# Green means: each call ended as repro/sdk/expect.json (and the table in repro/sdk/README.md) says, also where that is
+# an error. No secrets, no request to HubSpot, all credentials are made up.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["repro/sdk/**", ".github/workflows/repro-sdk.yml"]
+permissions:
+  contents: read
+jobs:
+  sdk:
+    name: "@hubspot/api-client ${{ matrix.version }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [14.1.3, 14.1.1]
+    defaults:
+      run:
+        working-directory: repro/sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the published packages
+        run: |
+          node --version
+          npm install --ignore-scripts --no-audit --no-fund
+          npm ls --all
+          cat package-lock.json
+      - name: Call the SDK and compare with expect.json
+        run: node run.mjs ${{ matrix.version }}
