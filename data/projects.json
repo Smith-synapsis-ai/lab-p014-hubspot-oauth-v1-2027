@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-12-22T23:40Z",
+  "as_of": "2026-12-23T00:07Z",
   "read_window": "2026-12-22T23:25Z to 23:40Z",
-  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). Not a complete list.",
+  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). Ten entries were read a second time without looking at the list, and all entries were compared with a text search of the code. Not a complete list.",
   "statuses": {
     "calls-v1": "Code at HEAD calls at least one HubSpot v1 OAuth endpoint.",
     "moved": "Code at HEAD calls the v3 or a dated (2026-03, 2026-09) endpoint and no v1 endpoint.",
@@ -331,7 +331,13 @@
         }
       ],
       "status": "moved",
-      "issue_or_pr": [],
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/SocialiteProviders/Providers/pull/1482",
+          "state": "closed",
+          "title": "fix(hubspot): migrate OAuth to the 2026-03 endpoints"
+        }
+      ],
       "last_commit": "2026-12-22",
       "note": "Laravel. A good example to copy: it also refuses a token for which HubSpot answers `active: false`."
     },
@@ -603,7 +609,13 @@
         }
       ],
       "status": "moved",
-      "issue_or_pr": [],
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/grain-team/ueberauth_hubspot/pull/6",
+          "state": "closed",
+          "title": "ENG-20308 Hubspot update OAuth endpoints"
+        }
+      ],
       "last_commit": "2026-05-22",
       "note": "Elixir. Moved in the repository, but the version on Hex (0.1.0, 2023) still calls v1."
     },
@@ -771,10 +783,15 @@
           "url": "https://github.com/HubSpot/hubspot-api-nodejs/pull/703",
           "state": "closed",
           "title": "Deprecate oauth v1 token APIs"
+        },
+        {
+          "url": "https://github.com/HubSpot/hubspot-api-nodejs/pull/710",
+          "state": "open",
+          "title": "Add date-based API versioning"
         }
       ],
       "last_commit": "2026-10-30",
-      "note": "Ships both clients: the v1 client is still there, and an `oauth/v3` client (token, introspect, revoke) is published too. Code that uses the v1 client has to switch. v1 is marked @deprecated in the code (`src/discovery/oauth/OauthDiscovery.ts`), but the README example (line 366) still uses it."
+      "note": "Ships both clients: the v1 client is still there, and an `oauth/v3` client (token, introspect, revoke) is published too. Code that uses the v1 client has to switch. v1 is marked @deprecated in the code (`src/discovery/oauth/OauthDiscovery.ts`), but the README example (line 366) still uses it. The open pull request for dated versions maps the v3 client to a dated path and leaves the v1 client on v1."
     },
     {
       "id": "hubspot-php",
@@ -1260,7 +1277,7 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-09",
-      "note": "Token and token-info calls, in three places."
+      "note": "Token and token-info calls, in three places. The function around line 248 of the warehouse source (code exchange) has no caller in the repository; the other functions in that file have callers."
     },
     {
       "id": "tooljet",
@@ -1289,13 +1306,61 @@
           "sha": "adec07541150c3c4f4e05b9c0675802515528248",
           "url_called": "https://api.hubapi.com/oauth/v1/token",
           "method": "POST"
+        },
+        {
+          "path": "marketplace/plugins/hubspot/openapi-specs/oauth-service.json",
+          "line": 19,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "marketplace/plugins/hubspot/openapi-specs/oauth-service.json",
+          "line": 51,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "GET"
+        },
+        {
+          "path": "marketplace/plugins/hubspot/openapi-specs/oauth-service.json",
+          "line": 81,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/refresh-tokens/{token}",
+          "method": "DELETE"
+        },
+        {
+          "path": "marketplace/plugins/hubspot/openapi-specs/oauth-service.json",
+          "line": 107,
+          "sha": "adec07541150c3c4f4e05b9c0675802515528248",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "ToolJet",
+          "version": "v3.21.105-lts",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
-      "issue_or_pr": [],
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/ToolJet/ToolJet/pull/17635",
+          "state": "open",
+          "title": "fix(hubspot): refresh the OAuth access token on expiry"
+        },
+        {
+          "url": "https://github.com/ToolJet/ToolJet/pull/19377",
+          "state": "open",
+          "title": "Fix: Keep HubSpot OAuth connected and refresh expired tokens"
+        }
+      ],
       "last_commit": "2026-12-22",
-      "note": "Token URL only. Two open pull requests about token refresh work in the same plugin; we did not read whether they change the URL."
+      "note": "Connecting an account uses the token URL. The plugin also offers the v1 OAuth calls as query operations (\"Oauth Service\"). Neither open pull request is about the shutdown: both add token refresh, and both send it to the v1 URL.",
+      "limit": "token info and revoke only if a user picks them as a query"
     },
     {
       "id": "sim",
@@ -1416,9 +1481,24 @@
           "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
           "url_called": "https://api.hubapi.com/oauth/v1/token",
           "method": "POST"
+        },
+        {
+          "path": "airbyte-integrations/connectors/destination-hubspot/src/main/kotlin/HubSpotSpecificationExtender.kt",
+          "line": 26,
+          "sha": "c95960488f3324a0e5f3ad0c291ae4b2c53ff0e5",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "Airbyte connector registry",
+          "package": "source-hubspot",
+          "version": "6.16.0",
+          "date": "2026-12-15",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [
         {
@@ -1428,7 +1508,7 @@
         }
       ],
       "last_commit": "2026-12-22",
-      "note": "Source and destination connectors, token URL only. The open pull request covers the source."
+      "note": "Source and destination connectors, token URL only: code exchange and refresh in both. The open pull request changes the source connector only (its file list, read on 23 December 2026); we found none for the destination."
     },
     {
       "id": "windmill",
@@ -1445,7 +1525,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "windmill",
+          "version": "v1.918.0",
+          "date": "2026-12-21",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-21",
@@ -1509,7 +1597,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "nango",
+          "version": "v0.72.10",
+          "date": "2026-12-14",
+          "ships_v1": false
+        }
+      ],
       "status": "moved",
       "issue_or_pr": [
         {
@@ -1557,16 +1653,37 @@
         {
           "path": "packages/core/src/server/workspace-provider-oauth.ts",
           "line": 1673,
-          "sha": "6160b757a0e35e6dce8fc4a6320c1f84e71453e8",
+          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
           "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
           "method": "GET"
+        },
+        {
+          "path": "packages/core/src/connections/catalog.ts",
+          "line": 418,
+          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/core/src/connections/catalog.ts",
+          "line": 419,
+          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/core/src/provider-api/index.ts",
+          "line": 6613,
+          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "url_called": "https://api.hubapi.com/oauth/v3/token",
+          "method": "POST"
         }
       ],
       "published": [],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-22",
-      "note": "Token-info call only, in the part we read (`packages/core/src/server`)."
+      "note": "Half moved: getting and refreshing tokens already uses v3, but the lookup of the connected account is still v1, and connecting stops with an error if that lookup fails."
     },
     {
       "id": "airweave",
@@ -1585,6 +1702,13 @@
         {
           "path": "backend/airweave/platform/auth/yaml/self-hosted.integrations.yaml",
           "line": 163,
+          "sha": "1ebe1af2dbfb90f3334410721e69997e4f02b320",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "backend/airweave/platform/auth/yaml/dev.integrations.yaml",
+          "line": 162,
           "sha": "1ebe1af2dbfb90f3334410721e69997e4f02b320",
           "url_called": "https://api.hubapi.com/oauth/v1/token",
           "method": "POST"
@@ -1718,7 +1842,13 @@
         }
       ],
       "status": "moved",
-      "issue_or_pr": [],
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/singer-io/tap-hubspot/pull/306",
+          "state": "closed",
+          "title": "Update oauth endpoint version to 2026-03"
+        }
+      ],
       "last_commit": "2026-11-26",
       "note": "Token URL only."
     },
@@ -1874,6 +2004,14 @@
           "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
           "method": "GET",
           "url": "https://plugins.trac.wordpress.org/browser/wordpress-popup/trunk/inc/providers/hubspot/hustle-hubspot-api.php#L418"
+        },
+        {
+          "path": "inc/providers/hubspot/auth/hustle-hubspot-non-hub-auth.php",
+          "line": 12,
+          "sha": "svn trunk read 2026-12-23",
+          "url_called": "https://api.hubspot.com/oauth/v3/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/wordpress-popup/trunk/inc/providers/hubspot/auth/hustle-hubspot-non-hub-auth.php#L12"
         }
       ],
       "published": [
@@ -1888,7 +2026,7 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-09",
-      "note": "Hustle. Token-info call. We did not find where this plugin exchanges the code. HubSpot is one of its many providers."
+      "note": "Hustle. Half moved: with your own HubSpot app, tokens come from v3 (on api.hubspot.com); otherwise they come from the maker's own server, which we cannot read. The token-info call is still v1. HubSpot is one of its many providers."
     },
     {
       "id": "wp-fusion-lite",
@@ -1905,6 +2043,14 @@
           "url_called": "https://api.hubapi.com/oauth/v1/token",
           "method": "POST",
           "url": "https://plugins.trac.wordpress.org/browser/wp-fusion-lite/trunk/includes/crms/hubspot/class-hubspot.php#L449"
+        },
+        {
+          "path": "includes/crms/hubspot/admin/class-admin.php",
+          "line": 122,
+          "sha": "svn trunk read 2026-12-23",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST",
+          "url": "https://plugins.trac.wordpress.org/browser/wp-fusion-lite/trunk/includes/crms/hubspot/admin/class-admin.php#L122"
         }
       ],
       "published": [
@@ -1919,7 +2065,7 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-11-20",
-      "note": "WP Fusion Lite. Token call."
+      "note": "WP Fusion Lite. Token call, for the code exchange and for the refresh."
     },
     {
       "id": "linkwarden",

@@ -11,7 +11,7 @@ The same as a web page: https://smith-synapsis-ai.github.io/lab-p014-hubspot-oau
 Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpot.
 
 <!-- who:start (made by tools/readme_table.py) -->
-## Who still calls v1 (as of 2026-12-22 23:40 UTC)
+## Who still calls v1 (as of 2026-12-23 00:07 UTC)
 
 We read the code of 55 projects: calls v1 49, moved 5, not affected 1. next-auth is in the list twice, for version 4 and for @auth/core. This is not a complete list: a project that is missing here may be affected too.
 
@@ -65,11 +65,11 @@ We read the code of 55 projects: calls v1 49, moved 5, not affected 1. next-auth
 | [n8n-io/n8n](https://github.com/n8n-io/n8n) | 214,993 | Calls v1 | token | n8n-nodes-base 3.7.4: v1 |
 | [wordpress-popup](https://wordpress.org/plugins/wordpress-popup) | 80,000+ installs | Calls v1 | token info | wordpress-popup 7.8.14.7: v1 |
 | [PostHog/posthog](https://github.com/PostHog/posthog) | 41,734 | Calls v1 | token, token info | not checked |
-| [ToolJet/ToolJet](https://github.com/ToolJet/ToolJet) | 41,404 | Calls v1 | token | not checked |
+| [ToolJet/ToolJet](https://github.com/ToolJet/ToolJet) | 41,404 | Calls v1 | token, token info, revoke (token info and revoke only if a user picks them as a query) | ToolJet v3.21.105-lts: v1 |
 | [simstudioai/sim](https://github.com/simstudioai/sim) | 30,342 | Calls v1 | token, token info | not checked |
 | [activepieces/activepieces](https://github.com/activepieces/activepieces) | 26,251 | Calls v1 | token | @activepieces/piece-hubspot 0.16.1: v1 |
-| [airbytehq/airbyte](https://github.com/airbytehq/airbyte) | 22,558 | Calls v1 | token | not checked |
-| [windmill-labs/windmill](https://github.com/windmill-labs/windmill) | 19,209 | Calls v1 | token | not checked |
+| [airbytehq/airbyte](https://github.com/airbytehq/airbyte) | 22,558 | Calls v1 | token | source-hubspot 6.16.0: v1 |
+| [windmill-labs/windmill](https://github.com/windmill-labs/windmill) | 19,209 | Calls v1 | token | windmill v1.918.0: v1 |
 | [corsairdev/corsair](https://github.com/corsairdev/corsair) | 15,561 | Calls v1 | token, token info | @corsair-dev/hubspot 0.1.10: v1 |
 | [PipedreamHQ/pipedream](https://github.com/PipedreamHQ/pipedream) | 11,814 | Calls v1 | token info | not checked |
 | [BuilderIO/agent-native](https://github.com/BuilderIO/agent-native) | 7,888 | Calls v1 | token info | not checked |
@@ -82,7 +82,7 @@ We read the code of 55 projects: calls v1 49, moved 5, not affected 1. next-auth
 | [langgenius/dify-official-plugins](https://github.com/langgenius/dify-official-plugins) | 645 | Calls v1 | token | not checked |
 | [amp-labs/connectors](https://github.com/amp-labs/connectors) | 84 | Calls v1 | token | not checked |
 | [mozilla-ai/apron-auth](https://github.com/mozilla-ai/apron-auth) | 4 | Calls v1 | token, token info, revoke | apron-auth 0.25.0: v1 |
-| [NangoHQ/nango](https://github.com/NangoHQ/nango) | 13,536 | Moved | token, revoke | not checked |
+| [NangoHQ/nango](https://github.com/NangoHQ/nango) | 13,536 | Moved | token, revoke | nango v0.72.10: no v1 |
 | [singer-io/tap-hubspot](https://github.com/singer-io/tap-hubspot) | 53 | Moved | token | tap-hubspot 4.5.0: no v1 |
 
 ### Other
