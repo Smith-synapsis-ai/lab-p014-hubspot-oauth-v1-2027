@@ -139,7 +139,7 @@ The four `oauth.v3` clients expect `token_use` in the answer of the token call t
 | Python, PHP | an object with the tokens, and a `token_use` that is not from HubSpot |
 | TypeScript, `@hubspot/sdk` | the answer as it came |
 
-HubSpot's [reference](https://developers.hubspot.com/docs/api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token) lists the field as always present. Two real answers from `/oauth/2026-03/token` to a refresh, which another project recorded in October 2026, have it. So we expect this in tests with a copied example, not with HubSpot itself. We have not seen a real answer from `/oauth/v3/token`, which is the address that these SDKs call.
+HubSpot's [reference](https://developers.hubspot.com/docs/api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token) lists the field as always present. Three real answers from `/oauth/2026-03/token` to a refresh, which another project recorded on 20 October 2026, have it. So we expect this in tests with a copied example, not with HubSpot itself. We have not seen a real answer from `/oauth/v3/token`, which is the address that these SDKs call.
 
 ## What this does not show
 

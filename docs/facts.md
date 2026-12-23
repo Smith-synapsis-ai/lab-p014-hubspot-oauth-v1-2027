@@ -79,7 +79,7 @@ Nine requests, all with made-up values. No real app, account or token was used.
 | `POST /oauth/v3/token` (02:16:58) | 400, same fields and texts |
 | `POST /oauth/v3/token` with the header `Authorization: Bearer not-used` (02:22:33) | 400, same fields and texts |
 
-So a refresh token that HubSpot does not know gets `BAD_REFRESH_TOKEN` on all four. This does not show what a real one gets.
+So this made-up refresh token of a made-up app got `BAD_REFRESH_TOKEN` on all four. This does not show what a real app or a real token gets. The same five requests at 02:33 to 02:34 UTC, from a second check, got the same answers.
 
 The form of the answer can change what a user reads. In [our runs against a stand-in](../repro/py/README.md), social-auth-core shows "Authentication configuration is invalid." (status 500) when the refused v1 token call has an `error` field, and "The authentication provider rejected the request." (status 502) when it has none. The page of django-allauth was the same in both cases.
 

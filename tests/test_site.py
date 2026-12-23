@@ -246,12 +246,103 @@ def test_sdk_page_has_the_facts_of_each_sdk(site):
         for ref in (*s["old"]["files"], s["new"]["file"]):      # the line in the release that shows the address
             assert re.fullmatch(r"\S+\.(js|py|php|rb):\d+", ref), ref
     t = shown(text)
-    assert "did not run" in t and "/oauth/v3/" in t and "A contributor to the PHP SDK wrote" in t
+    assert "/oauth/v3/" in t and "A contributor to the PHP SDK wrote" in t and "HubSpot was a stand-in that we wrote" in t
     readme = (ROOT / "repro/sdk/README.md").read_text()      # the run of the Node client: same run, same error text
     assert b.SDK_RUN in text and b.SDK_RUN in readme
     assert "TypeError: typeMap[type].getAttributeTypeMap is not a function" in t and "TypeError: typeMap[type].getAttributeTypeMap is not a function" in readme
     assert "token_use" in t and "try one real sign-in" in t
-    assert t.count("getToken(") == 2 and "tokensApi.create(" in t and "advanced_api.get_token(" in t
+    assert "tokensApi.create(" in t and "advanced_api.get_token(" in t and "introspect_token(" in t
+    assert t.count("getToken(") == 4      # Node: sign-in and refresh; PHP: the same
+
+
+def outcome(expect: str, words: str) -> dict:
+    """The result that expect.json, which the run was compared with, has for the one call with these words."""
+    cases = json.loads((ROOT / expect).read_text())
+    cases = cases.get("both", cases)
+    hits = [c["result"] for name, c in cases.items() if re.fullmatch(words, name)]
+    assert len(hits) == 1, (expect, words, len(hits))
+    return hits[0]
+
+
+def test_sdk_run_table_says_what_the_runs_showed(site):
+    pages, _ = site
+    new = FACTS["new_sdks"]
+    ran = [{"id": s["id"], "version": s["latest"], **s["ran"]} for s in FACTS["sdks"]] + [new["ran"]]
+    rows = pages[b.SDK].split('id="runs"')[1].split("<tbody>")[1].split("</table>")[0].split("</tr>")[:-1]
+    assert len(rows) == len(ran) == 5
+    readme = (ROOT / "repro/sdk/README.md").read_text()
+    for r, row in zip(ran, rows):
+        assert r["run"] in readme and f'actions/runs/{r["run"]}' in row and r["version"] in row and r["version"] in readme, r["id"]
+        assert f"<code>{b.esc(r['inactive'])}</code>" in row and b.esc(r["gone"]) in row, r["id"]
+        got = outcome(r["expect"], r'introspect_?[tT]oken, \{"active":false\}')
+        if r["id"] == "node":
+            assert r["inactive"] == f'{got["threw"]}: {got["message"]}' and "code" not in got
+        elif r["id"] == "ruby":
+            assert got == {"returned": "nil"} and r["inactive"] == "nil"
+        else:
+            assert got["value"]["active"] is False and r["inactive"].lower().endswith("false"), r["id"]
+        if r["id"] in ("python", "php"):      # the SDK's own filling, not HubSpot's answer
+            assert f'token_use = "{got["value"]["token_use"]}"' in r["means"], r["id"]
+        for kind in ("access", "refresh"):
+            assert outcome(r["expect"], rf"introspect_?[tT]oken, active {kind} token")["value"]["active"] is True, r["id"]
+        # "Work": a good code and a good refresh token give tokens, bad ones the error class with 400, no error for revoke
+        for good in ("good code", "good refresh token"):
+            value = outcome(r["expect"], rf"(getToken|get_token|createToken), {good}")["value"]
+            assert "lab-" in (value.get("access_token") or value["accessToken"]), (r["id"], good)
+        for bad in ("unknown code", "unknown refresh token"):
+            e = outcome(r["expect"], rf"(getToken|get_token|createToken), {bad}")
+            assert (e.get("code") or e.get("status")) == 400 and e["threw"], (r["id"], bad)
+        if r["id"] != "node":      # Node's is listed for each version
+            assert "threw" not in outcome(r["expect"], r"revoke_?[tT]oken")
+        if r["id"] != "typescript":
+            for old in ("", ", refresh"):
+                e = outcome(r["expect"], rf"(tokensApi|tokens_api)\.create{old}, v1 gone \(404, JSON\)")
+                assert e["threw"] == r["gone"].split(",")[0] and str(e.get("code") or e["status"]) in r["gone"], r["id"]
+
+
+def test_other_pages_name_the_sdk_that_they_mean(site):
+    """There are two sets of SDKs. "The Node SDK throws" and "the SDKs call v3" are true for the older set only."""
+    pages, _ = site
+    t = shown(pages[b.INTROSPECT])
+    sdks = {s["id"]: s for s in FACTS["sdks"]}
+    assert f'@hubspot/api-client {sdks["node"]["latest"]} for Node throws' in t and f'hubspot-api-client {sdks["ruby"]["latest"]} for Ruby returns nil' in t
+    assert "@hubspot/sdk" in t
+    v = shown(pages[b.VERSIONS])
+    assert "older SDKs call it" in v and "new SDKs, still alpha versions, call it" in v
+    assert "2026-03 loses its support in September 2027 too" in shown(pages[b.SDK])
+
+
+def test_refresh_page_says_which_fields_the_sdks_sent(site):
+    pages, _ = site
+    assert "send the four fields that HubSpot's guide asks for" in shown(pages[b.REFRESH])
+    for s in FACTS["sdks"]:
+        cases = json.loads((ROOT / s["ran"]["expect"]).read_text())
+        hits = [c["requests"] for name, c in cases.get("both", cases).items() if re.fullmatch(r"get_?[tT]oken, good refresh token", name)]
+        assert len(hits) == 1 and len(hits[0]) == 1, s["id"]
+        assert hits[0][0]["path"] == "/oauth/v3/token" and set(hits[0][0]["form"]) == {"grant_type", "refresh_token", "client_id", "client_secret"}, s["id"]
+
+
+def test_new_sdks_are_named_as_alpha(site):
+    pages, _ = site
+    part = pages[b.SDK].split('id="dated"')[1].split("<h2")[0]
+    assert "They are alpha versions" in part and "We only read the other three" in part and len(FACTS["new_sdks"]["list"]) == 4
+    for s in FACTS["new_sdks"]["list"]:
+        assert f'href="{s["registry_url"]}"' in part and s["latest"] in part and re.search(r"alpha|a\d+$", s["latest"]), s["package"]
+        assert re.fullmatch(r"\S+\.(js|py|php|rb):\d+", s["file"]), s["file"]
+
+
+def test_ruby_nil_and_the_made_up_refresh(site):
+    pages, _ = site
+    facts = (ROOT / "docs/facts.md").read_text()
+    error = outcome("repro/sdk/ruby/expect.json", r"introspect_token\(\.\.\.\)\.active.*")
+    assert f'{error["threw"]}: {error["message"]}' in shown(pages[b.SDK])
+    assert outcome("repro/sdk/ruby/expect.json", "get_token, answer without token_use") == {"returned": "nil"}
+    assert "Authorization: Bearer not-used" in facts
+    t = shown(pages[b.REFRESH])
+    for path in ("/oauth/v1/token", "/oauth/v3/token", "/oauth/2026-03/token", "/oauth/2026-09/token"):
+        assert path in t.split("made-up refresh token")[1] and f"| `POST {path}` (02:1" in facts, path
+    assert "BAD_REFRESH_TOKEN" in facts and "missing or invalid refresh token" in t and "missing or invalid refresh token" in facts
+    assert f'href="../{b.SDK}#ran"' in pages[b.REFRESH] and f'href="../{b.SDK}#ran"' in pages[b.INTROSPECT]
 
 
 def test_key_facts_of_the_other_question_pages(site):
