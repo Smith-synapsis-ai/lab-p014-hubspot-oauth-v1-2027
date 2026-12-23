@@ -816,7 +816,7 @@ def versions_page(data) -> str:
     rows = [      # version, who names it, HubSpot's plan, what we tried
         ("v3", f'HubSpot\'s guides for new apps: {link(PLATFORM_GUIDE, "Working with OAuth")} and the {link(QUICKSTART, "quickstart")}. The <a href="../{SDK}">SDKs</a> call it.', "Unsupported after September 2027", "A lookup with made-up values: 200 <code>{\"active\":false}</code>"),
         ("2026-03", f'The {link(CHANGELOG, "v1 notice")} and the {link(GUIDE, "migration guide")}', "Unsupported from September 2027", "The same answer to the same lookup. <a href=\"../\">All our runs</a> with the fix use this version, against a stand-in"),
-        ("2026-09", f'The newest {link(LATEST_GUIDE, "OAuth guide")} and API reference', "Unsupported from March 2028", "The same answer to the same lookup. We did not try its token address"),
+        ("2026-09", f'The newest {link(LATEST_GUIDE, "OAuth guide")} and API reference', "Unsupported from March 2028", "The same answer to the same lookup. A made-up code at its token address: status 400, with the same fields and texts as on 2026-03"),
     ]
     trs = "".join(f'<tr><th scope="row"><code>/oauth/{v}/</code></th><td data-label="Who names it">{a}</td><td data-label="HubSpot\'s plan">{b}</td><td data-label="What we tried">{c}</td></tr>' for v, a, b, c in rows)
     return question_page(
@@ -826,17 +826,17 @@ def versions_page(data) -> str:
         "Take a dated version. HubSpot's notice about the end of v1 names 2026-03, and we ran our fixes with it. HubSpot plans to support 2026-09 for six months longer. v3 is still there, but HubSpot tells you not to use it as a step in between.",
         [("compare", "The three versions",
           f'<div class="scroll"><table class="stack" id="versions"><thead><tr><th scope="col">Version</th><th scope="col">Who names it</th><th scope="col">HubSpot\'s plan</th><th scope="col">What we tried</th></tr></thead><tbody>{trs}</tbody></table></div>'
-          f'<p class="soft">The plan for v3 is from the {link(LEGACY, "changelog of 15 September 2026")}, the plan for the dated versions from the picture on the {link(VERSIONING, "versioning page")}. The lookups went to the real endpoints on 22 December 2026.</p>'),
+          f'<p class="soft">The plan for v3 is from the {link(LEGACY, "changelog of 15 September 2026")}, the plan for the dated versions from the picture on the {link(VERSIONING, "versioning page")}. The made-up values went to the real endpoints on 22 and 23 December 2026.</p>'),
          ("dated", "2026-03 or 2026-09?",
           "<p>Neither is part of the v1 shutdown on 16 February 2027. We compared HubSpot's reference pages for the token call and for the lookup: between 2026-03 and 2026-09 only the address, the version and internal ids differ. The fields are the same.</p>"
-          "<p>2026-03 is the version in the migration guide, but on HubSpot's plan it loses its support in the same month as v3, September 2027. 2026-09 has support until March 2028. If you take 2026-09, do a full sign-in and a refresh first, because our runs do not cover it.</p>"
+          "<p>2026-03 is the version in the migration guide, but on HubSpot's plan it loses its support in the same month as v3, September 2027. 2026-09 has support until March 2028. If you take 2026-09, do a full sign-in and a refresh first, because our sign-in runs do not cover it.</p>"
           f'<p>HubSpot\'s rule: {said(data, "eighteen_months")}. So this will come back. Put the version in one place in your code.</p>'),
          ("unsupported", "Does “unsupported” mean that the calls stop?",
           f'<p>Not by itself. HubSpot says about unsupported versions: {said(data, "may_still_work")}</p><p>For v1 to v3 it says: {said(data, "unsupported")}</p><p>We found no date on which v3 OAuth calls stop. For v1 OAuth it is different: there HubSpot says that calls will return errors after 16 February 2027.</p>'
           f'<p>For apps in HubSpot\'s Marketplace there is one more reason: {said(data, "certification")}</p>'),
          ("why", "Why do some HubSpot pages show v3?",
-          "<p>Because v3 came first. HubSpot's own texts, by date:</p>"
-          f'<ul><li>27 January 2026: {said(data, "short_path")}</li><li>7 May 2026: {said(data, "listing_v3")}</li>'
+          "<p>v3 came first, in January 2026. The dated versions came later.</p><p>HubSpot's own texts, by date:</p>"
+          f'<ul><li>27 January 2026: {said(data, "short_path")}</li><li>7 May 2026: {said(data, "listing_v3")} But the addresses that this entry lists are <code>/oauth/2026-03/</code>.</li>'
           f'<li>12 May 2026: the {link(CHANGELOG, "notice about v1")} names <code>/oauth/2026-03/</code>.</li><li>15 September 2026: {said(data, "no_step")}</li></ul>'
           f'<p>The guide for apps on the new developer platform still says: {said(data, "platform_v3")}. The migration guide says to people who are on v3 already: {said(data, "from_v3")}</p>')],
         ["/oauth/v3/token", "/oauth/2026-03/token", "/oauth/2026-09/token", "HubSpot date-based versioning"], wide=True)
