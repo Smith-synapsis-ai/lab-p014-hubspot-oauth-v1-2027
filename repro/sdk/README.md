@@ -45,8 +45,6 @@ The text of the Python error was `Error code: 415` in our run, because our stand
 
 **The revocation** has the same fault: Python sends JSON, PHP sends no fields, Ruby stops. Python and PHP gave no error in our run, but our stand-in does not look at the fields of a revocation, and we did not ask HubSpot. Do not trust it.
 
-**The Ruby error has your client secret in its text**, together with the code or the token. Keep it out of your logs.
-
 ### Send the form yourself
 
 Each SDK has a way to make your own request. With a form that we made ourselves, the calls worked in our run: tokens for a code and for a refresh, the lookup, and an error with status 400 for a bad code and a bad refresh token.
