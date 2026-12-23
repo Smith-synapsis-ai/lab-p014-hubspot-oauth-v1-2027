@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG = "lab-p014-hubspot-oauth-v1-2027"
 BASE = f"https://smith-synapsis-ai.github.io/{SLUG}/"
 REPO = f"https://github.com/Smith-synapsis-ai/{SLUG}"
+SDK_RUN = REPO + "/actions/runs/51207142743"      # HubSpot's Node SDK against the stand-in, repro/sdk/
 METER = f"https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/{SLUG}@"      # + tag + /meter/ + file; a tag never moves, so a new file needs a new tag
 METER_TAG = {"home": "meter-v1", "fix": "meter-v1", "errors": "meter-v1", "sdk": "meter-v3", "refresh": "meter-v3", "introspect": "meter-v3", "versions": "meter-v3"}
 LAB = "https://smith-synapsis-ai.github.io/"
@@ -704,7 +705,7 @@ def sdk_page(data) -> str:
         [("releases", "Which release do I need?",
           f'<p>At least the one under “First release with v3”. The release before it has no v3 client: we read {", ".join(esc(s["name"] + " " + s["before"]) for s in sdks.values())} too.</p>'
           + sdk_table(data)
-          + '<p class="soft">Read in the published packages, not run. The dates are those of the package registry. Read the changelog before you upgrade: some of these releases change other things too, and the Node client asks for Node 22 or later.</p>'),
+          + '<p class="soft">Read in the published packages. We ran only the Node client. The dates are those of the package registry, and for PHP that of the release on GitHub. The changelogs for Python and Ruby say 27 October. Read the changelog before you upgrade: some of these releases change other things too, and the Node client asks for Node 22 or later. For Node take 14.1.3 or later: in 14.1.1, <code>revokeToken</code> fails on HubSpot\'s empty answer.</p>'),
          ("mine", "Does this touch my code?",
           "<p>Yes, if your code uses one of the names under “Still on v1”: they get a token, refresh a token, or ask whom a token belongs to. These calls go to the endpoints that HubSpot ends on 16 February 2027.</p>"
           "<p>If you only give the SDK an access token, look at the code that gets that token. The calls for contacts, deals and so on are not part of this change. They have other dates.</p>"),
@@ -712,16 +713,17 @@ def sdk_page(data) -> str:
           pre(NODE_OLD) + pre(NODE_NEW)
           + "<p>Look at the order. The new method takes eleven values by position, and the client id is the fourth. The lookup now needs your client id and secret. The names in the answer, such as <code>accessToken</code>, <code>user</code> and <code>hubId</code>, stay the same.</p>"
           "<p>To refresh a token:</p>" + pre(NODE_REFRESH)
-          + f'<p class="note">For a token that HubSpot does not accept, the answer is only <code>{{"active":false}}</code>. In the code of {esc(node["latest"])}, <code>introspectToken</code> has no class for that short answer, so we expect it to throw a <code>TypeError</code>, not to give you <code>active: false</code>. We read this in <code>ObjectSerializer.js</code> and did not run it. Put the call in a <code>try</code>, and do not sign anybody in after an exception.</p>'),
+          + f'<p class="note">For a made-up token, HubSpot answered only <code>{{"active":false}}</code>. With that answer <code>introspectToken</code> of {esc(node["latest"])} does not give you <code>active: false</code>. It throws <code>TypeError: typeMap[type].getAttributeTypeMap is not a function</code> ({link(SDK_RUN, "our run")}, against a stand-in for HubSpot). Put the call in a <code>try</code>, and do not sign anybody in after an exception. {link(REPO + "/blob/main/repro/sdk/README.md#what-you-can-do-now", "A lookup that gives you the plain answer")}.</p>'
+          f'<p class="note"><code>getToken</code> throws the same <code>TypeError</code> when the answer has no field <code>token_use</code>. HubSpot\'s {link(REF_TOKEN, "2026-03 token reference")} lists that field as always present, but the example answer in its {link(V3_GUIDE, "v3 guide")} does not have it. We have not seen a real answer from <code>/oauth/v3/token</code>. So try one real sign-in and one refresh before you release the change.</p>'),
          ("python", "Python: the old call and the new call",
           pre(PY_OLD) + pre(PY_NEW)
           + '<p>To refresh a token, use <code>grant_type="refresh_token"</code> with <code>refresh_token</code>, <code>client_id</code> and <code>client_secret</code>. Check <code>info.active</code> before you trust the rest.</p>'
           "<p>The new client raises its own exception class: <code>from hubspot.oauth.v3 import ApiException</code>. An <code>except</code> with the class from <code>hubspot.oauth</code> does not catch it.</p>"
-          f'<p class="soft">The examples for Node and Python are adapted from the README and the source of {esc(node["latest"])} and {esc(py["latest"])}. We did not run them, not with the real HubSpot and not with our stand-in.</p>'),
+          f'<p class="soft">The examples for Node and Python are adapted from the README and the source of {esc(node["latest"])} and {esc(py["latest"])}. We ran the Node calls for a sign-in against our stand-in. We did not run the refresh or the Python example, and nothing with the real HubSpot.</p>'),
          ("dated", "Will the SDKs call /oauth/2026-03/?",
           "<p>Not in the releases that we read. Their new client calls <code>/oauth/v3/</code>, and we found no dated OAuth address in them. A contributor to the PHP SDK wrote about the dated versions on 9 December 2026:</p>"
           + quote(data, "php_sdk")
-          + f'<p>For Node the question is open. The issue {said(data, "node_question")} had no comment when we looked.</p>'),
+          + f'<p>For Node the question is open. An issue in HubSpot\'s repository asks: {said(data, "node_question")} It had no comment when we looked.</p>'),
          ("enough", "Is v3 good enough?",
           f'<p>For 16 February 2027, as far as we can see, yes: HubSpot\'s notice lists four v1 endpoints and no v3 endpoint, and we found no date on which v3 OAuth calls stop. But HubSpot ends the support for v3 in September 2027, and it says: {said(data, "no_step")}</p>'
           "<p>So you have two ways:</p><ul><li><strong>Use <code>oauth.v3</code> of the SDK now</strong>, and move again when an SDK for the dated versions is there.</li>"

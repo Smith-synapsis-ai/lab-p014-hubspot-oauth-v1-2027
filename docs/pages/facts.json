@@ -85,7 +85,7 @@
     "node_question": {
       "text": "Will this SDK be migrated to the new 2026-03 endpoints?",
       "url": "https://github.com/HubSpot/hubspot-api-nodejs/issues/690",
-      "page": "GitHub, HubSpot's Node SDK"
+      "page": "GitHub, HubSpot's Node SDK, 18 June 2026"
     },
     "airbyte_grant": {
       "text": "a real refresh-token grant against POST https://api.hubapi.com/oauth/2026-03/token returned HTTP 200 with the same response shape and expires_in: 1800 as the identical request against /oauth/v1/token",
@@ -145,7 +145,7 @@
       "changelog": "https://github.com/HubSpot/hubspot-api-php/blob/master/CHANGELOG.md",
       "before": "15.0.0",
       "first": "15.1.0",
-      "first_date": "2026-10-30",
+      "first_date": "2026-11-02",
       "latest": "15.1.0",
       "first_note": "",
       "old": {"names": ["oauth()->tokensApi()", "oauth()->accessTokensApi()", "oauth()->refreshTokensApi()"], "files": ["codegen/Oauth/Api/TokensApi.php:380", "codegen/Oauth/Api/AccessTokensApi.php:336", "codegen/Oauth/Api/RefreshTokensApi.php:283"]},

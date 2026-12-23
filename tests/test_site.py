@@ -247,6 +247,10 @@ def test_sdk_page_has_the_facts_of_each_sdk(site):
             assert re.fullmatch(r"\S+\.(js|py|php|rb):\d+", ref), ref
     t = shown(text)
     assert "did not run" in t and "/oauth/v3/" in t and "A contributor to the PHP SDK wrote" in t
+    readme = (ROOT / "repro/sdk/README.md").read_text()      # the run of the Node client: same run, same error text
+    assert b.SDK_RUN in text and b.SDK_RUN in readme
+    assert "TypeError: typeMap[type].getAttributeTypeMap is not a function" in t and "TypeError: typeMap[type].getAttributeTypeMap is not a function" in readme
+    assert "token_use" in t and "try one real sign-in" in t
     assert t.count("getToken(") == 2 and "tokensApi.create(" in t and "advanced_api.get_token(" in t
 
 
