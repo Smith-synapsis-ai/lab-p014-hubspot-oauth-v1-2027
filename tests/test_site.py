@@ -325,10 +325,11 @@ def test_refresh_page_says_which_fields_the_sdks_sent(site):
 def test_new_sdks_are_named_as_alpha(site):
     pages, _ = site
     part = pages[b.SDK].split('id="dated"')[1].split("<h2")[0]
-    assert "They are alpha versions" in part and "We only read the other three" in part and len(FACTS["new_sdks"]["list"]) == 4
+    assert "They are alpha versions" in part and "We read that in their code and did not run them" in part and len(FACTS["new_sdks"]["list"]) == 6
+    assert "only read the other three" not in part
     for s in FACTS["new_sdks"]["list"]:
         assert f'href="{s["registry_url"]}"' in part and s["latest"] in part and re.search(r"alpha|a\d+$", s["latest"]), s["package"]
-        assert re.fullmatch(r"\S+\.(js|py|php|rb):\d+", s["file"]), s["file"]
+        assert re.fullmatch(r"\S+\.(js|py|php|rb|go|kt):\d+", s["file"]), s["file"]
 
 
 def test_ruby_nil_and_the_made_up_refresh(site):
@@ -378,3 +379,54 @@ def test_pkce_sentence_names_the_reference(site):
         assert b.link(b.REF_TOKEN, "2026-03 token reference") in pages[p], p
         assert "do not list that field" not in shown(pages[p]), p
     assert "try one real sign-in" in shown(pages[b.FIX])
+
+
+def test_failed_new_sdks_say_what_the_runs_showed(site):
+    """Python, PHP and Ruby: their own methods fail with good values too, and a form that we make ourselves works."""
+    pages, _ = site
+    part = pages[b.SDK].split('id="dated"')[1].split("<h2")[0]
+    rows = part.split('id="alphas"')[1].split("<tbody>")[1].split("</table>")[0].split("</tr>")[:-1]
+    failed = FACTS["new_sdks"]["failed"]
+    assert [f["id"] for f in failed] == ["python", "php", "ruby"] and len(rows) == 3
+    readme = (ROOT / "repro/sdk/README.md").read_text()
+    listed = {s["name"].lower(): s for s in FACTS["new_sdks"]["list"]}
+    for f, row in zip(failed, rows):
+        assert f["version"] == listed[f["id"]]["latest"] and f["version"] in row and f["version"] in readme, f["id"]
+        assert f'actions/runs/{f["run"]}' in row and f["run"] in readme, f["id"]
+        for word in ("sends", "error", "status", "own_form", "means"):
+            assert b.esc(f[word]) in row, (f["id"], word)
+        cases = json.loads((ROOT / f["expect"]).read_text())
+        own = {n: c for n, c in cases.items() if re.match(r"(introspect|create)_?[tT]oken", n)}
+        assert len(own) == 9, f["id"]
+        for name, c in own.items():
+            assert c["result"]["threw"] == f["error"], (f["id"], name)
+            status = c["result"].get("status")
+            assert f["status"] == (f"status {status}" if status else "no request, so no status"), (f["id"], name)
+            if f["id"] == "python":
+                assert c["requests"][0]["type"] == "application/json" and c["requests"][0]["body"] and "form" not in c["requests"][0]
+            elif f["id"] == "php":
+                assert c["requests"][0]["form"] == {}
+            else:
+                assert c["requests"] == [] and (name.endswith("no client secret") or "lab-client-secret" in c["result"]["message"])
+        # with our own form: tokens for a good code and a good refresh token, false for the inactive one
+        for good in ("good code", "good refresh token"):
+            assert outcome(f["expect"], f"our form, token, {good}")["value"]["access_token"].startswith("lab-"), f["id"]
+        got = outcome(f["expect"], r'our form, lookup, \{"active":false\}')
+        assert got["value"] == {"active": False}
+        assert got["returned"] == {"python": "PublicAccessTokenInfoResponse", "php": "array", "ruby": "Hash"}[f["id"]]
+    assert outcome("repro/sdk/ruby-alpha/expect.json", r'our form, lookup, \{"active":false\}, then \.active')["threw"] == "NoMethodError"
+    facts = (ROOT / "docs/facts.md").read_text()
+    assert "status 415 for JSON, status 400 for an empty form" in part and "**415**, empty body" in facts and "BAD_GRANT_TYPE" in facts
+    assert "#send-the-form-yourself" in part and "### Send the form yourself" in readme
+
+
+def test_pages_warn_about_the_new_sdks_that_fail(site):
+    pages, _ = site
+    sdk = flat(shown(pages[b.SDK]))
+    assert "still alpha versions, are not a way out yet: they could not get or refresh a token in our run" in sdk
+    assert "The new ones for Python, PHP and Ruby are no choice for the login yet, unless you send the form yourself" in sdk
+    assert "Use the new SDK for TypeScript and JavaScript" in sdk
+    assert "which are alpha versions, the refresh failed" in flat(shown(pages[b.REFRESH]))
+    lookup = flat(shown(pages[b.INTROSPECT]))
+    assert "status 415 and an empty answer" in lookup and "do not send the form, so their lookup fails for a good token too" in lookup
+    assert "it worked with the one for TypeScript, and not with those for Python, PHP and Ruby" in flat(shown(pages[b.VERSIONS]))
