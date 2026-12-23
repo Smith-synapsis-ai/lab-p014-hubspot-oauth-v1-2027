@@ -24,8 +24,8 @@ The next part is about the four older SDKs and the new one for TypeScript. We ra
 
 | Run, 23 December 2026 | What | Result |
 |---|---|---|
-| [51227172508](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51227172508) | Node 14.1.3 and 14.1.1, node 22.23.5 | 20 of 20 calls as described, for each version |
-| [51227452639](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51227452639) | Python 3.12.3 with urllib3 2.8.1; PHP 8.3.6 with guzzle 8.8.1; Ruby 3.2.3 with typhoeus 1.8.0; TypeScript SDK on node 22.23.5 | 19 of 19, 19 of 19, 20 of 20, 10 of 10 |
+| [51313556967](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313556967) | Node 14.1.3 and 14.1.1, node 22.23.5 | 20 of 20 calls as described, for each version |
+| [51313573740](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313573740) | Python 3.12.3 with urllib3 2.8.1; PHP 8.3.6 with guzzle 8.8.1; Ruby 3.2.3 with typhoeus 1.8.0; TypeScript SDK on node 22.23.5 | 19 of 19, 19 of 19, 20 of 20, 10 of 10 |
 
 A green job means that each call ended as the file `expect.json` of that SDK says, also where that is an error. We wrote these files from reading the SDKs' code, before the first run; no case came out differently. Except for Node 14.1.1, the SDK versions are the newest ones of that day.
 
@@ -102,9 +102,9 @@ The Ruby SDK also adds `?hapikey` to each address if you do not give it a develo
 
 | Run, 23 December 2026 | What | Result |
 |---|---|---|
-| [51241946919](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241946919) | Python 3.12.3 with httpx 0.29.0; PHP 8.3.6 with guzzle 7.19.1; Ruby 3.2.3 | 21 of 21, 25 of 25, 22 of 22 calls as described |
-| [51241052497](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241052497), the first one | the same | 21 of 21, 25 of 25, **0 of 22** |
-| [51241777482](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241777482), the second one | the same, with a corrected `expect.json` for Ruby and a corrected stand-in | 21 of 21, 25 of 25, **20 of 22** |
+| [51313620772](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313620772) | Python 3.12.3 with httpx 0.29.0; PHP 8.3.6 with guzzle 7.19.1; Ruby 3.2.3 | 21 of 21, 25 of 25, 22 of 22 calls as described |
+| [51313587860](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313587860), the first one | the same | 21 of 21, 25 of 25, **0 of 22** |
+| [51313605393](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313605393), the second one | the same, with a corrected `expect.json` for Ruby and a corrected stand-in | 21 of 21, 25 of 25, **20 of 22** |
 
 For Ruby we had made two mistakes in reading, and corrected `expect.json`: we expected the SDK to wrap the `NoMatchingPatternError` in its own `APIConnectionError` (`pooled_net_requester.rb`, line 181, looks as if it does), and we had not seen `?hapikey`, which our stand-in then did not know. In the second run two cases were still different, because our correction had put `?hapikey` into their addresses twice. The files for Python and PHP did not change after the first run.
 
@@ -135,7 +135,7 @@ raise 'HubSpot did not confirm this token' unless info&.active
 TypeError: typeMap[type].getAttributeTypeMap is not a function
 ```
 
-Run of 23 December 2026, 2 of 2 jobs and 20 of 20 calls in each as described: [run 51227172508](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51227172508). An earlier run without the four refresh calls had the same results: [run 51207142743](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51207142743) (SDK 14.1.3, npm's `latest` that day, and 14.1.1; node 22.23.5; dependencies pinned in [`package-lock.json`](package-lock.json)).
+Run of 23 December 2026, 2 of 2 jobs and 20 of 20 calls in each as described: [run 51313556967](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313556967). An earlier run without the four refresh calls had the same results: [run 51313540623](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51313540623) (SDK 14.1.3, npm's `latest` that day, and 14.1.1; node 22.23.5; dependencies pinned in [`package-lock.json`](package-lock.json)).
 
 #### The new client, `oauth.v3.advancedApi`
 
