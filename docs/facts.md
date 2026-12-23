@@ -69,6 +69,18 @@ Nine requests, all with made-up values. No real app, account or token was used.
 | `POST /oauth/2026-09/token/introspect`, same values | 200 `{"active":false}` |
 | `POST /oauth/2026-03/token/introspect`, without `client_id` and `client_secret` | 400 `{"status":"error","message":"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token","correlationId":"…"}` |
 
+**A refresh with made-up values, 23 December 2026, 02:16 to 02:22 UTC.** Five requests with `grant_type=refresh_token` and a made-up client id, client secret and refresh token:
+
+| Request | Answer |
+|---|---|
+| `POST /oauth/v1/token` (02:16:51) | 400 `{"status":"BAD_REFRESH_TOKEN","message":"missing or invalid refresh token","correlationId":"…","error":"invalid_request","error_description":"missing or invalid refresh token"}` |
+| `POST /oauth/2026-03/token` (02:16:53) | 400, same fields and texts |
+| `POST /oauth/2026-09/token` (02:16:56) | 400, same fields and texts |
+| `POST /oauth/v3/token` (02:16:58) | 400, same fields and texts |
+| `POST /oauth/v3/token` with the header `Authorization: Bearer not-used` (02:22:33) | 400, same fields and texts |
+
+So a refresh token that HubSpot does not know gets `BAD_REFRESH_TOKEN` on all four. This does not show what a real one gets.
+
 The form of the answer can change what a user reads. In [our runs against a stand-in](../repro/py/README.md), social-auth-core shows "Authentication configuration is invalid." (status 500) when the refused v1 token call has an `error` field, and "The authentication provider rejected the request." (status 502) when it has none. The page of django-allauth was the same in both cases.
 
 ## How much code has the old URL in it
