@@ -11,7 +11,7 @@ The same as a web page: https://smith-synapsis-ai.github.io/lab-p014-hubspot-oau
 Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpot.
 
 <!-- who:start (made by tools/readme_table.py) -->
-## Who still calls v1 (as of 2026-12-23 02:23 UTC)
+## Who still calls v1 (as of 2026-12-23 02:34 UTC)
 
 We read the code of 56 projects: calls v1 49, moved 6, not affected 1. next-auth is in the list twice, for version 4 and for @auth/core. This is not a complete list: a project that is missing here may be affected too.
 

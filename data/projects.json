@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-12-23T02:23Z",
+  "as_of": "2026-12-23T02:34Z",
   "read_window": "2026-12-22T23:25Z to 23:40Z",
-  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). Ten entries were read a second time without looking at the list, and all entries were compared with a text search of the code. On 23 December, 02:18 to 02:20 UTC, the listed files on GitHub and Codeberg were compared with HEAD again. `published` is the newest release we read; `no_release` means the project has no release to install. Not a complete list.",
+  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). 27 entries were read a second time from the code before comparing with the list (10 on 22 December, 17 more on 23 December), and all entries were compared with a text search of the code. On 23 December, 02:18 to 02:20 UTC, the listed files on GitHub and Codeberg were compared with HEAD again. `published` is the newest release we read; `no_release` means the project has no release to install. Not a complete list.",
   "statuses": {
     "calls-v1": "Code at HEAD calls at least one HubSpot v1 OAuth endpoint.",
     "moved": "Code at HEAD calls the v3 or a dated (2026-03, 2026-09) endpoint and no v1 endpoint.",
@@ -386,7 +386,7 @@
         }
       ],
       "last_commit": "2026-12-15",
-      "note": "Nuxt. Moved to the 2026-09 version in 0.6.2 (6 November 2026), for the token and for the lookup of the user. It also refuses a token for which HubSpot answers `active: false`."
+      "note": "Nuxt. Moved to the 2026-09 version in 0.6.2 (6 November 2026), for the token and for the lookup of the user. Version 0.6.1 still calls v1 for both, so older installs need the update. It also refuses a token for which HubSpot answers `active: false`."
     },
     {
       "id": "omniauth-hubspot-chamaeleonidae",
@@ -1872,7 +1872,7 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-23",
-      "note": "Token URL only."
+      "note": "Token URL only. The Java file is generated from `openapi.yaml` in the same component, which has the v1 URL too (lines 471 and 472): change both."
     },
     {
       "id": "dify-official-plugins",
@@ -1936,7 +1936,7 @@
         }
       ],
       "last_commit": "2026-12-22",
-      "note": "Token URL only. No tagged version: Go installs the newest commit."
+      "note": "Token URL only. No tagged version: `go get` takes the newest commit."
     },
     {
       "id": "tap-hubspot",
@@ -2280,7 +2280,7 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-11-30",
-      "note": "A list of OAuth endpoints for Go programs; the constant is used in `endpoints/endpoints.go:61`."
+      "note": "A Go authentication library with a built-in table of OAuth endpoints. The constant is used in `endpoints/endpoints.go:61`, and the library fills it in when your credentials name the service `hubspot` and give no endpoint (`credentials.go:91`)."
     },
     {
       "id": "apps-script-oauth2-sample",
