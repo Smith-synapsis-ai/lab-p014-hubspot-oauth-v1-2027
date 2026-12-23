@@ -13,7 +13,7 @@ Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpo
 <!-- who:start (made by tools/readme_table.py) -->
 ## Who still calls v1 (as of 2026-12-23 02:34 UTC)
 
-We read the code of 56 projects: calls v1 49, moved 6, not affected 1. next-auth is in the list twice, for version 4 and for @auth/core. This is not a complete list: a project that is missing here may be affected too.
+We read the code of 58 projects: calls v1 51, moved 6, not affected 1. next-auth is in the list twice, for version 4 and for @auth/core. This is not a complete list: a project that is missing here may be affected too.
 
 - **Calls v1**: the code on the default branch still calls at least one v1 endpoint. For a client library that also ships a newer client, programs have to switch to the newer one.
 - **Moved**: the code calls v3 or a dated version (2026-03, 2026-09), and we found no v1 call.
@@ -69,6 +69,7 @@ We read the code of 56 projects: calls v1 49, moved 6, not affected 1. next-auth
 | [ToolJet/ToolJet](https://github.com/ToolJet/ToolJet) | 41,404 | Calls v1 | token, token info, revoke (token info and revoke only if a user picks them as a query) | ToolJet v3.21.105-lts: v1 |
 | [simstudioai/sim](https://github.com/simstudioai/sim) | 30,342 | Calls v1 | token, token info | sim v0.9.89: v1 |
 | [activepieces/activepieces](https://github.com/activepieces/activepieces) | 26,251 | Calls v1 | token | @activepieces/piece-hubspot 0.16.1: v1 |
+| [dubinc/dub.link](https://github.com/dubinc/dub.link) | 25,346 | Calls v1 | token | no release |
 | [airbytehq/airbyte](https://github.com/airbytehq/airbyte) | 22,558 | Calls v1 | token | source-hubspot 6.16.0: v1 |
 | [windmill-labs/windmill](https://github.com/windmill-labs/windmill) | 19,209 | Calls v1 | token | windmill v1.918.0: v1 |
 | [corsairdev/corsair](https://github.com/corsairdev/corsair) | 15,561 | Calls v1 | token, token info | @corsair-dev/hubspot 0.1.10: v1 |
@@ -78,6 +79,7 @@ We read the code of 56 projects: calls v1 49, moved 6, not affected 1. next-auth
 | [makewebbetter-hubspot-for-woocommerce](https://wordpress.org/plugins/makewebbetter-hubspot-for-woocommerce) | 6,000+ installs | Calls v1 | token, token info | makewebbetter-hubspot-for-woocommerce 1.6.8: v1 |
 | [cf7-hubspot](https://wordpress.org/plugins/cf7-hubspot) | 5,000+ installs | Calls v1 | token, revoke | cf7-hubspot 1.4.6: v1 |
 | [wp-fusion-lite](https://wordpress.org/plugins/wp-fusion-lite) | 4,000+ installs | Calls v1 | token | wp-fusion-lite 3.48.3: v1 |
+| [dittofeed/dittofeed](https://github.com/dittofeed/dittofeed) | 3,123 | Calls v1 | token | dittofeed v0.23.0: v1<br>dittofeed/dittofeed-lite latest (v0.24.0-alpha.21): v1 |
 | [getprobo/probo](https://github.com/getprobo/probo) | 1,608 | Calls v1 | token | probod v0.380.0: v1 |
 | [bytechefhq/bytechef](https://github.com/bytechefhq/bytechef) | 1,073 | Calls v1 | token | bytechef v0.40.0: v1 |
 | [langgenius/dify-official-plugins](https://github.com/langgenius/dify-official-plugins) | 645 | Calls v1 | token | langgenius/hubspot 0.2.3: v1 |

@@ -1506,6 +1506,28 @@
       "note": "Token URL only."
     },
     {
+      "id": "dub",
+      "repo": "dubinc/dub.link",
+      "kind": "connector",
+      "stars": 25346,
+      "archived": false,
+      "files": [
+        {
+          "path": "apps/web/lib/integrations/hubspot/oauth.ts",
+          "line": 105,
+          "sha": "d491d094ff6d0285916338ce9df27a21690df4e8",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-12-03",
+      "note": "Link and partner platform with a HubSpot integration (the repository was called dubinc/dub). Token URL only: the shared code in `apps/web/lib/integrations/oauth-provider.ts` posts to it for the code exchange (line 116) and for the refresh (line 145). The app has no tag or release.",
+      "no_release": true
+    },
+    {
       "id": "airbyte",
       "repo": "airbytehq/airbyte",
       "kind": "connector",
@@ -1808,6 +1830,49 @@
       "issue_or_pr": [],
       "last_commit": "2026-06-05",
       "note": "Token URL only. The repository is archived."
+    },
+    {
+      "id": "dittofeed",
+      "repo": "dittofeed/dittofeed",
+      "kind": "connector",
+      "stars": 3123,
+      "archived": false,
+      "files": [
+        {
+          "path": "packages/dashboard/src/lib/oauth.ts",
+          "line": 261,
+          "sha": "91277939a9afcee797ab2562025f6b02d823b00c",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        },
+        {
+          "path": "packages/backend-lib/src/integrations/hubspot/activities.ts",
+          "line": 172,
+          "sha": "91277939a9afcee797ab2562025f6b02d823b00c",
+          "url_called": "https://api.hubapi.com/oauth/v1/token",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "dittofeed",
+          "version": "v0.23.0",
+          "date": "2025-12-01",
+          "ships_v1": true
+        },
+        {
+          "registry": "Docker Hub",
+          "package": "dittofeed/dittofeed-lite",
+          "version": "latest (v0.24.0-alpha.21)",
+          "date": "2026-10-04",
+          "ships_v1": true
+        }
+      ],
+      "status": "calls-v1",
+      "issue_or_pr": [],
+      "last_commit": "2026-10-12",
+      "note": "Messaging platform with a HubSpot integration. Token URL only: code exchange in the dashboard, refresh in the back end. For both releases we read the source at the release tag, not the image."
     },
     {
       "id": "probo",
