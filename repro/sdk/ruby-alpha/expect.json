@@ -2,88 +2,78 @@
  "introspect_token, active access token": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:token=>\"lab-access-token\", :token_type_hint=>\"access_token\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "introspect_token, active refresh token": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:token=>\"lab-refresh-token\", :token_type_hint=>\"refresh_token\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "introspect_token, {\"active\":false}": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:token=>\"made-up-token\", :token_type_hint=>\"access_token\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "introspect_token, no client secret": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:token=>\"lab-access-token\", :token_type_hint=>\"access_token\", :client_id=>\"lab-client-id\"}"
   }
  },
  "create_token, good code": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:grant_type=>:authorization_code, :code=>\"lab-code\", :redirect_uri=>\"https://app.example.com/callback\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "create_token, unknown code": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:grant_type=>:authorization_code, :code=>\"made-up-code\", :redirect_uri=>\"https://app.example.com/callback\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "create_token, good refresh token": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:grant_type=>:refresh_token, :refresh_token=>\"lab-refresh-token\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "create_token, unknown refresh token": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:grant_type=>:refresh_token, :refresh_token=>\"made-up-token\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "create_token, answer without token_use": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:grant_type=>:authorization_code, :code=>\"lab-code-guide-example\", :redirect_uri=>\"https://app.example.com/callback\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "revoke_token": {
   "requests": [],
   "result": {
-   "threw": "APIConnectionError",
-   "message": "Connection error.",
-   "cause": "NoMatchingPatternError"
+   "threw": "NoMatchingPatternError",
+   "message": "{:token=>\"lab-refresh-token\", :token_type_hint=>\"refresh_token\", :client_id=>\"lab-client-id\", :client_secret=>\"lab-client-secret\"}"
   }
  },
  "our form, lookup, active access token": {
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/introspect",
+    "path": "/oauth/2026-03/token/introspect?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -135,7 +125,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/introspect",
+    "path": "/oauth/2026-03/token/introspect?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -189,7 +179,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/introspect",
+    "path": "/oauth/2026-03/token/introspect?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -224,7 +214,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/introspect",
+    "path": "/oauth/2026-03/token/introspect?hapikey?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -246,7 +236,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/introspect",
+    "path": "/oauth/2026-03/token/introspect?hapikey?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -266,7 +256,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/introspect",
+    "path": "/oauth/2026-03/token/introspect?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -278,7 +268,7 @@
   ],
   "result": {
    "threw": "BadRequestError",
-   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token/introspect\", :status=>400, :body=>{:status=>\"error\", :message=>\"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\", :correlationId=>\"00000000-0000-0000-0000-000000000000\"}}",
+   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token/introspect?hapikey\", :status=>400, :body=>{:status=>\"error\", :message=>\"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\", :correlationId=>\"00000000-0000-0000-0000-000000000000\"}}",
    "status": 400,
    "body": {
     "status": "error",
@@ -291,7 +281,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token",
+    "path": "/oauth/2026-03/token?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -323,7 +313,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token",
+    "path": "/oauth/2026-03/token?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -337,7 +327,7 @@
   ],
   "result": {
    "threw": "BadRequestError",
-   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token\", :status=>400, :body=>{:status=>\"BAD_AUTH_CODE\", :message=>\"missing or unknown auth code\", :correlationId=>\"00000000-0000-0000-0000-000000000000\", :error=>\"invalid_request\", :error_description=>\"missing or unknown auth code\"}}",
+   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token?hapikey\", :status=>400, :body=>{:status=>\"BAD_AUTH_CODE\", :message=>\"missing or unknown auth code\", :correlationId=>\"00000000-0000-0000-0000-000000000000\", :error=>\"invalid_request\", :error_description=>\"missing or unknown auth code\"}}",
    "status": 400,
    "body": {
     "status": "BAD_AUTH_CODE",
@@ -352,7 +342,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token",
+    "path": "/oauth/2026-03/token?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -383,7 +373,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token",
+    "path": "/oauth/2026-03/token?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -396,7 +386,7 @@
   ],
   "result": {
    "threw": "BadRequestError",
-   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token\", :status=>400, :body=>{:status=>\"BAD_REFRESH_TOKEN\", :message=>\"missing or invalid refresh token\", :correlationId=>\"00000000-0000-0000-0000-000000000000\", :error=>\"invalid_request\", :error_description=>\"missing or invalid refresh token\"}}",
+   "message": "{:url=>\"http://127.0.0.1:8404/oauth/2026-03/token?hapikey\", :status=>400, :body=>{:status=>\"BAD_REFRESH_TOKEN\", :message=>\"missing or invalid refresh token\", :correlationId=>\"00000000-0000-0000-0000-000000000000\", :error=>\"invalid_request\", :error_description=>\"missing or invalid refresh token\"}}",
    "status": 400,
    "body": {
     "status": "BAD_REFRESH_TOKEN",
@@ -411,7 +401,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token",
+    "path": "/oauth/2026-03/token?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",
@@ -442,7 +432,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/oauth/2026-03/token/revoke",
+    "path": "/oauth/2026-03/token/revoke?hapikey",
     "type": "application/x-www-form-urlencoded",
     "form": {
      "client_id": "lab-client-id",

@@ -1,5 +1,9 @@
 # Calls the OAuth methods of HubSpot's new Ruby SDK (hubspot-sdk, alpha) against the stand-in and writes seen.json.
 # Start ../standin/serve.mjs first, and run ../compare.mjs after it.
+# We changed expect.json once, after the first run (https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241052497):
+# we had expected the SDK to wrap its NoMatchingPatternError in an APIConnectionError (the rescue in
+# lib/hubspot_sdk/internal/transport/pooled_net_requester.rb:181), and we had not seen that it adds "?hapikey" to each
+# address (lib/hubspot_sdk/client.rb:85). The stand-in did not know addresses with "?hapikey" and answered 404.
 # Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
 require 'json'
 require 'net/http'

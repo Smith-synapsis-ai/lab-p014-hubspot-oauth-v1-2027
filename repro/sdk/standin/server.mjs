@@ -9,6 +9,7 @@
 //                We did not ask HubSpot about a revoke like that, so here the revoke answers as in the other modes.
 //                The token "lab-access-token-all-fields" exists in this mode only: the guide's example plus
 //                "installingUserId" and "isServiceAccount", which HubSpot's new SDKs list as required.
+//                This mode looks at the path only: the new Ruby SDK adds "?hapikey" to each address.
 // HubSpot has NOT said which status or body v1 will return after 16 February 2027, only that calls "will begin
 // returning errors". The two "gone" modes are our guesses.
 //
@@ -112,7 +113,7 @@ export async function start(v1, port = 0) {
     const isForm = (type ?? '').startsWith('application/x-www-form-urlencoded')
     const form = isForm ? Object.fromEntries(new URLSearchParams(raw)) : {}
     const { authorization } = req.headers
-    const { status, type: kind, body } = answer(v1, req.method, req.url, form, isForm)
+    const { status, type: kind, body } = answer(v1, req.method, v1 === 'strict' ? req.url.split('?')[0] : req.url, form, isForm)
     requests.push({ method: req.method, path: req.url, ...(type && { type }), ...(authorization && { authorization }),
       ...(isForm && { form }), ...(v1 === 'strict' && !isForm && raw && { body: raw }), status })
     res.writeHead(status, { ...(kind && { 'Content-Type': kind }), 'Content-Length': Buffer.byteLength(body) })
