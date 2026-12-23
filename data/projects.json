@@ -342,6 +342,53 @@
       "note": "Laravel. A good example to copy: it also refuses a token for which HubSpot answers `active: false`."
     },
     {
+      "id": "nuxt-auth-utils",
+      "repo": "atinux/nuxt-auth-utils",
+      "kind": "login-library",
+      "stars": 1613,
+      "archived": false,
+      "files": [
+        {
+          "path": "src/runtime/server/lib/oauth/hubspot.ts",
+          "line": 108,
+          "sha": "6f78eca95c97fea393698cde21ffa7e8e5814e3a",
+          "url_called": "https://api.hubapi.com/oauth/2026-09/token",
+          "method": "POST"
+        },
+        {
+          "path": "src/runtime/server/lib/oauth/hubspot.ts",
+          "line": 125,
+          "sha": "6f78eca95c97fea393698cde21ffa7e8e5814e3a",
+          "url_called": "https://api.hubapi.com/oauth/2026-09/token/introspect",
+          "method": "POST"
+        }
+      ],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "nuxt-auth-utils",
+          "version": "0.6.5",
+          "date": "2026-12-15",
+          "ships_v1": false
+        }
+      ],
+      "status": "moved",
+      "issue_or_pr": [
+        {
+          "url": "https://github.com/atinux/nuxt-auth-utils/issues/535",
+          "state": "closed",
+          "title": "Hubspot API Deprecation"
+        },
+        {
+          "url": "https://github.com/atinux/nuxt-auth-utils/pull/562",
+          "state": "closed",
+          "title": "fix(oauth): migrate the HubSpot provider to the date-versioned OAuth API"
+        }
+      ],
+      "last_commit": "2026-12-15",
+      "note": "Nuxt. Moved to the 2026-09 version in 0.6.2 (6 November 2026), for the token and for the lookup of the user. It also refuses a token for which HubSpot answers `active: false`."
+    },
+    {
       "id": "omniauth-hubspot-chamaeleonidae",
       "repo": "chamaeleonidae/omniauth-hubspot",
       "kind": "login-library",

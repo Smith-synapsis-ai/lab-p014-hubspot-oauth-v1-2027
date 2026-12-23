@@ -13,7 +13,7 @@ Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpo
 <!-- who:start (made by tools/readme_table.py) -->
 ## Who still calls v1 (as of 2026-12-23 02:23 UTC)
 
-We read the code of 55 projects: calls v1 49, moved 5, not affected 1. next-auth is in the list twice, for version 4 and for @auth/core. This is not a complete list: a project that is missing here may be affected too.
+We read the code of 56 projects: calls v1 49, moved 6, not affected 1. next-auth is in the list twice, for version 4 and for @auth/core. This is not a complete list: a project that is missing here may be affected too.
 
 - **Calls v1**: the code on the default branch still calls at least one v1 endpoint. For a client library that also ships a newer client, programs have to switch to the newer one.
 - **Moved**: the code calls v3 or a dated version (2026-03, 2026-09), and we found no v1 call.
@@ -40,6 +40,7 @@ We read the code of 55 projects: calls v1 49, moved 5, not affected 1. next-auth
 | [berk/omniauth-hubspot](https://github.com/berk/omniauth-hubspot) | 1 | Calls v1 | token, token info | no release |
 | [jnbarlow/passport-hubspot-auth](https://github.com/jnbarlow/passport-hubspot-auth) | 1 | Calls v1 | token, token info | passport-hubspot-auth 1.0.5: v1 |
 | [hootsuite/oauth2-hubspot](https://github.com/hootsuite/oauth2-hubspot) | 0 | Calls v1 | token, token info | adespresso/oauth2-hubspot v0.1: v1 |
+| [atinux/nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils) | 1,613 | Moved | token, token info | nuxt-auth-utils 0.6.5: no v1 |
 | [SocialiteProviders/Providers](https://github.com/SocialiteProviders/Providers) | 581 | Moved | token, token info | socialiteproviders/hubspot 4.1.3: no v1 |
 | [grain-team/ueberauth_hubspot](https://github.com/grain-team/ueberauth_hubspot) | 0 | Moved | token, token info | ueberauth_hubspot 0.1.0: v1 |
 
