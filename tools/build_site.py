@@ -785,7 +785,7 @@ def introspect_page(data) -> str:
     ]
     fields = [
         ("user, user_id, hub_id, hub_domain", "Same names as in v1. <code>user</code> is the email address in HubSpot's examples. The reference does not list <code>user</code> and <code>hub_domain</code> as always present."),
-        ("app_id, scopes, expires_in, token", "Same names as in v1."),
+        ("app_id, scopes, expires_in, token, signed_access_token", "Same names as in v1."),
         ("active, client_id, token_use, is_private_distribution", "New."),
         ("token_type", "Was <code>access</code>, now <code>Bearer</code>."),
     ]
@@ -794,7 +794,7 @@ def introspect_page(data) -> str:
     return question_page(
         data, INTROSPECT, "introspect",
         "HubSpot token introspect: the right path, the form fields, and the answer active: false",
-        "HubSpot's new token lookup is POST /oauth/2026-03/token/introspect with client_id, client_secret, token_type_hint and token as form fields. What comes back, why status 200 is not enough, and five common mistakes.",
+        "HubSpot's new token lookup is POST /oauth/2026-03/token/introspect with client_id, client_secret, token_type_hint and token as form fields. What comes back, why status 200 is not enough, and five mistakes to avoid.",
         "The path is <code>/oauth/2026-03/token/introspect</code>, with <code>/token/</code> in it. It is a <code>POST</code> with form fields, and the token goes into the field <code>token</code>. For a token that HubSpot does not accept, the status can still be 200, so check <code>active</code>.",
         [("request", "What do I send?",
           "<p>Four form fields: your client id, your client secret, the token, and a hint that says which kind of token it is. The hint is <code>access_token</code> or <code>refresh_token</code>.</p>"
@@ -807,7 +807,7 @@ def introspect_page(data) -> str:
          ("fields", "Which fields come back?",
           f'<p>For an access token, the names that a login needs are the same as in v1: <code>user</code>, <code>user_id</code>, <code>hub_id</code> and <code>hub_domain</code>.</p>{rows(("Field", "Compared with v1"), fields, True)}'
           f'<p>HubSpot\'s migration guide writes some names in another way, such as <code>tokenType</code>, <code>clientId</code> and <code>appId</code>. The {link(REF_INTROSPECT, "API reference")} and the example answers in the {link(LATEST_GUIDE, "2026-09 guide")} have <code>token_type</code>, <code>client_id</code> and <code>app_id</code>.</p>'),
-         ("mistakes", "Common mistakes", rows(("What", "What to do"), mistakes)
+         ("mistakes", "Mistakes to avoid", rows(("What", "What to do"), mistakes)
           + "<p>Did you go back to v1 because the new lookup did not work? That helps only until 16 February 2027.</p>")],
         ["/oauth/2026-03/token/introspect", "/oauth/v3/token/introspect", "HubSpot token introspection", "/oauth/v1/access-tokens"])
 
