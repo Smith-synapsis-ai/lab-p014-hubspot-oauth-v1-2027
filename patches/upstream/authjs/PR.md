@@ -6,7 +6,7 @@ Title: `fix(providers): move HubSpot off the v1 OAuth endpoints`
 
 ## ☕️ Reasoning
 
-HubSpot is retiring its v1 OAuth endpoints. Its [migration guide](https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide) says they stay active until February 16, 2027, and that calls after that "will begin returning errors". The HubSpot provider calls two of them: `POST /oauth/v1/token` and `GET /oauth/v1/access-tokens/{token}`.
+HubSpot is retiring its v1 OAuth endpoints. Its [deprecation notice](https://developers.hubspot.com/changelog/v1-oauth-api-deprecation) says they "will remain accessible until February 16th, 2027", and its [migration guide](https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide) says calls after that "will begin returning errors". The HubSpot provider calls two of them: `POST /oauth/v1/token` and `GET /oauth/v1/access-tokens/{token}`.
 
 This PR:
 
