@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-12-23T00:07Z",
+  "as_of": "2026-12-23T02:23Z",
   "read_window": "2026-12-22T23:25Z to 23:40Z",
-  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). Ten entries were read a second time without looking at the list, and all entries were compared with a text search of the code. Not a complete list.",
+  "how": "Read by hand at HEAD of the default branch (next-auth v4: branch v4). Ten entries were read a second time without looking at the list, and all entries were compared with a text search of the code. On 23 December, 02:18 to 02:20 UTC, the listed files on GitHub and Codeberg were compared with HEAD again. `published` is the newest release we read; `no_release` means the project has no release to install. Not a complete list.",
   "statuses": {
     "calls-v1": "Code at HEAD calls at least one HubSpot v1 OAuth endpoint.",
     "moved": "Code at HEAD calls the v3 or a dated (2026-03, 2026-09) endpoint and no v1 endpoint.",
@@ -367,7 +367,8 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2025-02-06",
-      "note": "Login needs both calls: code exchange, then the profile lookup. Ruby. This repository is not what RubyGems ships as omniauth-hubspot: that gem (0.1.1, 2014, from another repository) uses an older flow with no v1 URL in it."
+      "note": "Login needs both calls: code exchange, then the profile lookup. Ruby. This repository is not what RubyGems ships as omniauth-hubspot: that gem (0.1.1, 2014, from another repository) uses an older flow with no v1 URL in it. It has no tag or release: its README installs it straight from GitHub.",
+      "no_release": true
     },
     {
       "id": "helpscout-oauth2-hubspot",
@@ -503,7 +504,8 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2017-03-08",
-      "note": "Login needs both calls: code exchange, then the profile lookup. Ruby. No commit since 2017."
+      "note": "Login needs both calls: code exchange, then the profile lookup. Ruby. No commit since 2017. It has no tag or release. Its README says `gem 'omniauth-hubspot'`, but the gem of that name on RubyGems is another project.",
+      "no_release": true
     },
     {
       "id": "passport-hubspot-auth",
@@ -1273,11 +1275,19 @@
           "method": "GET"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "Docker Hub",
+          "package": "posthog/posthog",
+          "version": "latest (91bf421c)",
+          "date": "2026-12-09",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-09",
-      "note": "Token and token-info calls, in three places. The function around line 248 of the warehouse source (code exchange) has no caller in the repository; the other functions in that file have callers."
+      "note": "Token and token-info calls, in three places. The function around line 248 of the warehouse source (code exchange) has no caller in the repository; the other functions in that file have callers. The release we read is the Docker image: on 23 December its `latest` tag was the image built from this commit."
     },
     {
       "id": "tooljet",
@@ -1405,7 +1415,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "sim",
+          "version": "v0.9.89",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-22",
@@ -1637,11 +1655,19 @@
           "method": "GET"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@pipedream/hubspot",
+          "version": "2.0.7",
+          "date": "2026-11-10",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-17",
-      "note": "One action (Get User Details) reads the token info from v1. The sign-in itself runs on Pipedream's servers, which we cannot read."
+      "note": "One action (Get User Details) reads the token info from v1. The sign-in itself runs on Pipedream's servers, which we cannot read. The npm package has the same action."
     },
     {
       "id": "agent-native",
@@ -1653,36 +1679,44 @@
         {
           "path": "packages/core/src/server/workspace-provider-oauth.ts",
           "line": 1673,
-          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "sha": "872421f4fb2b86181cc5b95787d614daf44f3f1a",
           "url_called": "https://api.hubapi.com/oauth/v1/access-tokens/{token}",
           "method": "GET"
         },
         {
           "path": "packages/core/src/connections/catalog.ts",
           "line": 418,
-          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "sha": "872421f4fb2b86181cc5b95787d614daf44f3f1a",
           "url_called": "https://api.hubapi.com/oauth/v3/token",
           "method": "POST"
         },
         {
           "path": "packages/core/src/connections/catalog.ts",
           "line": 419,
-          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "sha": "872421f4fb2b86181cc5b95787d614daf44f3f1a",
           "url_called": "https://api.hubapi.com/oauth/v3/token",
           "method": "POST"
         },
         {
           "path": "packages/core/src/provider-api/index.ts",
-          "line": 6613,
-          "sha": "456f8e69fbc1f8b3647d821483fb95bc587d8a56",
+          "line": 6620,
+          "sha": "872421f4fb2b86181cc5b95787d614daf44f3f1a",
           "url_called": "https://api.hubapi.com/oauth/v3/token",
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "npm",
+          "package": "@agent-native/core",
+          "version": "0.246.0",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
-      "last_commit": "2026-12-22",
+      "last_commit": "2026-12-23",
       "note": "Half moved: getting and refreshing tokens already uses v3, but the lookup of the connected account is still v1, and connecting stops with an error if that lookup fails."
     },
     {
@@ -1714,7 +1748,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "airweave",
+          "version": "v0.9.73",
+          "date": "2026-06-05",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-06-05",
@@ -1735,7 +1777,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "probod",
+          "version": "v0.380.0",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-22",
@@ -1763,7 +1813,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "bytechef",
+          "version": "v0.40.0",
+          "date": "2026-12-17",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-23",
@@ -1784,7 +1842,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "Dify Marketplace",
+          "package": "langgenius/hubspot",
+          "version": "0.2.3",
+          "date": "2026-12-17",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-22",
@@ -1805,7 +1871,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "Go",
+          "package": "github.com/amp-labs/connectors",
+          "version": "v0.0.0-20261222212155-8b6fe1da8461",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [
         {
@@ -1815,7 +1889,7 @@
         }
       ],
       "last_commit": "2026-12-22",
-      "note": "Token URL only."
+      "note": "Token URL only. No tagged version: Go installs the newest commit."
     },
     {
       "id": "tap-hubspot",
@@ -2089,7 +2163,15 @@
           "method": "GET"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "linkwarden",
+          "version": "v2.18.0",
+          "date": "2026-12-22",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-22",
@@ -2110,7 +2192,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "storj",
+          "version": "v1.168.0",
+          "date": "2026-12-15",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-12-22",
@@ -2131,7 +2221,15 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "Go",
+          "package": "github.com/grokify/goauth",
+          "version": "v0.25.1",
+          "date": "2026-11-16",
+          "ships_v1": true
+        }
+      ],
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2026-11-30",
@@ -2152,11 +2250,19 @@
           "method": "POST"
         }
       ],
-      "published": [],
+      "published": [
+        {
+          "registry": "GitHub",
+          "package": "apps-script-oauth2",
+          "version": "v1.43.0",
+          "date": "2022-12-01",
+          "ships_v1": false
+        }
+      ],
       "status": "not-affected",
       "issue_or_pr": [],
       "last_commit": "2025-11-18",
-      "note": "The library itself has no HubSpot URL in it. This is a sample for people to copy: scripts copied from it do call v1."
+      "note": "The library itself has no HubSpot URL in it. This is a sample for people to copy: scripts copied from it do call v1. The released library file, `dist/OAuth2.gs`, has no HubSpot URL either."
     },
     {
       "id": "oauth-quickstart-nodejs",
@@ -2177,7 +2283,8 @@
       "status": "moved",
       "issue_or_pr": [],
       "last_commit": "2026-01-29",
-      "note": "HubSpot's own example app, moved to v3 (not to a dated version)."
+      "note": "HubSpot's own example app, moved to v3 (not to a dated version). It has no release: people copy or clone it.",
+      "no_release": true
     },
     {
       "id": "oauth-quickstart-python",
@@ -2198,7 +2305,8 @@
       "status": "calls-v1",
       "issue_or_pr": [],
       "last_commit": "2022-08-29",
-      "note": "HubSpot's own example app; the README repeats the v1 URL on line 95."
+      "note": "HubSpot's own example app; the README repeats the v1 URL on line 95. It has no release: people copy or clone it.",
+      "no_release": true
     }
   ]
 }

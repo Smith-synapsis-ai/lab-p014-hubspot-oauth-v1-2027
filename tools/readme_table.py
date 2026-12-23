@@ -38,7 +38,7 @@ def which(p: dict) -> str:
 
 def released(p: dict) -> str:
     if not p["published"]:
-        return "not checked"
+        return "no release" if p.get("no_release") else "not checked"
     return "<br>".join(f"{x['package']} {x['version']}: {'v1' if x['ships_v1'] else 'no v1'}" for x in p["published"])
 
 
@@ -65,7 +65,7 @@ def section(data: dict) -> str:
            "- **Calls v1**: the code on the default branch still calls at least one v1 endpoint. For a client library that also ships a newer client, programs have to switch to the newer one.",
            "- **Moved**: the code calls v3 or a dated version (2026-03, 2026-09), and we found no v1 call.",
            "- **Not affected**: a v1 URL is there, but the project itself does not use it.", "",
-           "\"Released\" says whether the newest release we looked at contains v1 calls. Code lines, commits, notes and known issues for each project: [data/projects.json](data/projects.json). "
+           "\"Released\" says whether the newest release we looked at contains v1 calls; \"no release\" means there is no package or version to install, only the repository. Code lines, commits, notes and known issues for each project: [data/projects.json](data/projects.json). "
            "The code was read, not run; the four libraries we did run are in [repro/](repro/). Stars say how known a project is, not how many people use HubSpot with it.", ""]
     for kind, title in KIND.items():
         part = [p for p in rows if p["kind"] == kind]

@@ -51,6 +51,28 @@ def test_every_project_is_complete():
         assert all(f["line"] > 0 and f["sha"] for f in p["files"]), p["id"]
 
 
+def check_releases(rows: list) -> None:
+    """Every entry has a release we read, or says that there is none, and not both."""
+    for p in rows:
+        assert bool(p["published"]) != p.get("no_release", False), p["id"]
+        for x in p["published"]:
+            assert x["registry"] and x["package"] and x["version"] and isinstance(x["ships_v1"], bool), p["id"]
+
+
+def test_every_project_has_a_release_answer():
+    check_releases(DATA["projects"])
+    part = README.split(rt.START)[1].split(rt.END)[0]
+    assert "| not checked |" not in part
+    assert part.count("| no release |") == sum(p.get("no_release", False) for p in DATA["projects"])
+
+
+def test_the_release_check_can_fail():
+    rows = copy.deepcopy(DATA["projects"])
+    next(p for p in rows if p["published"])["published"] = []
+    with pytest.raises(AssertionError):
+        check_releases(rows)
+
+
 def test_no_issue_links_in_the_readme():
     """Links to other projects' issues stay in data/."""
     assert not re.search(r"github\.com/(?!Smith-synapsis-ai)[^/\s)]+/[^/\s)]+/(issues|pull)/\d+", README)
