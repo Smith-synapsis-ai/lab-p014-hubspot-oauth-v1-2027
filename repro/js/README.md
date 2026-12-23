@@ -127,7 +127,7 @@ Good to know:
 ## What this does not show
 
 - A sign-in against the real HubSpot. The stand-in follows HubSpot's documentation, plus the real error answers we got for made-up credentials. It leaves out `signed_access_token`, which HubSpot's reference lists in the introspect answer and these providers do not read.
-- Whether the new token endpoint accepts the extra `code_verifier` field that `@auth/core` and `better-auth` send (PKCE). Our stand-in ignores it. HubSpot's [2026-03 token reference](https://developers.hubspot.com/docs/api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token) lists the field without describing it; its v1 guide and migration guide do not mention it.
+- Whether the new token endpoint accepts the extra `code_verifier` field that `@auth/core` and `better-auth` send (PKCE). Our stand-in ignores it. HubSpot's [2026-03 token reference](https://developers.hubspot.com/docs/api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token) lists the field without describing it; we did not find it in its v1 guide or its migration guide.
 - Refreshing tokens, database adapters, and other versions.
 
 Where the v1 calls are: `@auth/core` `providers/hubspot.js` lines 69, 71 and 73; `next-auth` `providers/hubspot.js` lines 9, 10 and 32.
