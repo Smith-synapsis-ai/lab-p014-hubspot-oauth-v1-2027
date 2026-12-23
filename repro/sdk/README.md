@@ -1,8 +1,10 @@
 # HubSpot's SDKs: the new `oauth.v3` client and the old v1 client
 
-HubSpot's SDKs for Node, Python, PHP and Ruby have a new OAuth client since October and November 2026: `oauth.v3`, with methods to get a token, to look one up and to revoke one. The old clients for tokens, access tokens and refresh tokens still call the v1 endpoints, which HubSpot [stops on 16 February 2027](https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide). HubSpot also has a new SDK on npm, `@hubspot/sdk`, still an alpha version, that calls `/oauth/2026-03/`.
+HubSpot's SDKs for Node, Python, PHP and Ruby have a new OAuth client since October and November 2026: `oauth.v3`, with methods to get a token, to look one up and to revoke one. The old clients for tokens, access tokens and refresh tokens still call the v1 endpoints, which HubSpot [stops on 16 February 2027](https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide). HubSpot also has a set of new SDKs, still alpha versions, that call `/oauth/2026-03/`: for TypeScript (`@hubspot/sdk`), Python, PHP, Ruby, Go and Java.
 
-We ran the OAuth calls of all five on GitHub's runners, against a [stand-in](standin/server.mjs) for `api.hubapi.com`, not against HubSpot.
+**The new SDKs for Python, PHP and Ruby cannot get, refresh or look up a token with their own methods** in the versions that we ran on 23 December 2026: [what we ran](#the-new-sdks-for-python-php-and-ruby-alpha).
+
+The next part is about the four older SDKs and the new one for TypeScript. We ran the OAuth calls of these five on GitHub's runners, against a [stand-in](standin/server.mjs) for `api.hubapi.com`, not against HubSpot.
 
 ## All five at a glance
 
@@ -27,7 +29,86 @@ We ran the OAuth calls of all five on GitHub's runners, against a [stand-in](sta
 
 A green job means that each call ended as the file `expect.json` of that SDK says, also where that is an error. We wrote these files from reading the SDKs' code, before the first run; no case came out differently. Except for Node 14.1.1, the SDK versions are the newest ones of that day.
 
-## Python, PHP and Ruby: what to know
+## The new SDKs for Python, PHP and Ruby (alpha)
+
+HubSpot takes the fields of the OAuth calls as a form (`application/x-www-form-urlencoded`). These three SDKs do not send it:
+
+| New SDK | What it sends for a token, a refresh and a lookup | What your code gets | The line |
+|---|---|---|---|
+| Python, `hubspot-sdk` 0.1.0a9 | the fields as JSON | `APIStatusError`, status 415 | `hubspot_sdk/_base_client.py`, lines 565 and 675: JSON is the default, and `resources/auth/oauth.py` sets no other content type |
+| PHP, `hubspot/sdk` 0.1.0-alpha.9 | the content type of a form, and an empty body | `BadRequestException`, status 400 | `src/Core/Util.php`, `withSetBody`: it knows streams, JSON, multipart, resources and strings; for the rest, line 319 returns the request without a body |
+| Ruby, `hubspot-sdk` 0.1.0.pre.alpha.9 | nothing | `NoMatchingPatternError` | `lib/hubspot_sdk/internal/util.rb`, `encode_content`, leaves the fields as a `Hash`, and `internal/transport/pooled_net_requester.rb`, line 76, has no case for a `Hash` |
+
+All nine token and lookup calls that we made with each SDK's own methods ended that way, also with a good code, a good refresh token and an active token. Our stand-in refused JSON and the empty form because the real HubSpot did, for made-up values, on 23 December 2026: 415 and 400 ([what we asked and got](../../docs/facts.md)). For Go, somebody reported the same 415 to HubSpot on 8 July 2026, and 200 for a form: [issue](https://github.com/HubSpot/hubspot-sdk-go/issues/7). The new SDKs for Go and Java send JSON (read in the code of Go v0.1.0-alpha.5 and Java 0.1.0-alpha.8, not run).
+
+The text of the Python error was `Error code: 415` in our run, because our stand-in sends no body with it. The real HubSpot sent an HTML page in one of our two checks; the SDK then takes that page as the text (`_base_client.py`, line 422). So check `status_code`, not the text.
+
+**The revocation** has the same fault: Python sends JSON, PHP sends no fields, Ruby stops. Python and PHP gave no error in our run, but our stand-in does not look at the fields of a revocation, and we did not ask HubSpot. Do not trust it.
+
+**The Ruby error has your client secret in its text**, together with the code or the token. Keep it out of your logs.
+
+### Send the form yourself
+
+Each SDK has a way to make your own request. With a form that we made ourselves, the calls worked in our run: tokens for a code and for a refresh, the lookup, and an error with status 400 for a bad code and a bad refresh token.
+
+```python
+from urllib.parse import urlencode
+from hubspot_sdk.types.auth import TokenResponseIf
+
+tokens = client.post(
+    "/oauth/2026-03/token",
+    content=urlencode({"grant_type": "refresh_token", "refresh_token": refresh_token,
+                       "client_id": client_id, "client_secret": client_secret}),
+    options={"headers": {"Content-Type": "application/x-www-form-urlencoded"}},
+    cast_to=TokenResponseIf,
+)
+```
+
+```php
+$tokens = $client->request(
+    method: 'post',
+    path: 'oauth/2026-03/token',
+    headers: ['Content-Type' => 'application/x-www-form-urlencoded'],
+    body: http_build_query(['grant_type' => 'refresh_token', 'refresh_token' => $refreshToken,
+        'client_id' => $clientId, 'client_secret' => $clientSecret]),
+    convert: \HubSpotSDK\Auth\OAuth\TokenResponseIf::class,
+)->parse();
+```
+
+```ruby
+tokens = client.request(
+  method: :post,
+  path: 'oauth/2026-03/token',
+  headers: { 'content-type' => 'application/x-www-form-urlencoded' },
+  body: URI.encode_www_form(grant_type: 'refresh_token', refresh_token: refresh_token,
+                            client_id: client_id, client_secret: client_secret),
+  model: HubSpotSDK::Auth::TokenResponseIf
+)
+```
+
+For the lookup, use the path `oauth/2026-03/token/introspect` and the type `TokenInfoResponseBaseIf`. What you get then:
+
+| The answer | Python | PHP | Ruby |
+|---|---|---|---|
+| `{"active":false}` | an object, `active` is `False` | a plain array, `['active' => false]` | a plain `Hash`, `{active: false}`; `.active` on it ends in a `NoMethodError` |
+| tokens without `token_use` ([a mock](#if-you-test-with-a-mock)) | an object | a plain array | a plain `Hash` |
+| an active access token, as in the example of HubSpot's v3 guide | `PublicAccessTokenInfoResponse` | `PublicRefreshTokenInfoResponse` | `PublicRefreshTokenInfoResponse` |
+
+PHP and Ruby take the class for a *refresh* token in the last row, because the example has no `installingUserId` and no `isServiceAccount` inside `signed_access_token`, and the SDKs list both as required. With both fields the class was the right one. We do not know what a real answer has. So look at `token_use`, not at the class.
+
+If the PHP SDK is repaired so that it sends the form, its own `introspectToken` will still fail on `{"active":false}`: we put the form back with our own HTTP client, and got `TypeError: … Return value must be of type …, array returned` (`src/Services/Auth/OAuthService.php`, line 104). `createToken` ended in the same error for an answer without `token_use` (line 73).
+
+The Ruby SDK also adds `?hapikey` to each address if you do not give it a developer key (`lib/hubspot_sdk/client.rb`, line 85). We did not try that with HubSpot.
+
+| Run, 23 December 2026 | What | Result |
+|---|---|---|
+| [51241946919](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241946919) | Python 3.12.3 with httpx 0.29.0; PHP 8.3.6 with guzzle 7.19.1; Ruby 3.2.3 | 21 of 21, 25 of 25, 22 of 22 calls as described |
+| [51241052497](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241052497), the first one | the same | 21 of 21, 25 of 25, **0 of 22** |
+| [51241777482](https://github.com/Smith-synapsis-ai/lab-p014-hubspot-oauth-v1-2027/actions/runs/51241777482), the second one | the same, with a corrected `expect.json` for Ruby and a corrected stand-in | 21 of 21, 25 of 25, **20 of 22** |
+
+For Ruby we had made two mistakes in reading, and corrected `expect.json`: we expected the SDK to wrap the `NoMatchingPatternError` in its own `APIConnectionError` (`pooled_net_requester.rb`, line 181, looks as if it does), and we had not seen `?hapikey`, which our stand-in then did not know. In the second run two cases were still different, because our correction had put `?hapikey` into their addresses twice. The files for Python and PHP did not change after the first run.
+
+## The older SDKs for Python, PHP and Ruby: what to know
 
 **Ruby returns `nil`.** The SDK picks the class of the answer by the field `token_use`. `{"active":false}` has no such field, and then `build` returns `nil`: `lib/hubspot/codegen/oauth/v3/models/token_info_response_base_if.rb`, line 47. Treat `nil` as "not active":
 
@@ -145,13 +226,13 @@ HubSpot's [reference](https://developers.hubspot.com/docs/api-reference/2026-03/
 
 - A call to the real HubSpot. We have no HubSpot app or account. The `{"active":false}` answer is known from a made-up app and token; we have not seen the answer for a real token that expired or was revoked.
 - The old lookup of a refresh token (`refreshTokensApi` and its sisters), retries and rate limits, and other versions of the SDKs.
-- HubSpot's new SDKs for Python (`hubspot-sdk` 0.1.0a9), PHP (`hubspot/sdk` 0.1.0-alpha.9) and Ruby (`hubspot-sdk` 0.1.0.pre.alpha.9). We read that they call `/oauth/2026-03/` too, but did not run them.
+- HubSpot's new SDKs for Go and Java: we read them, and did not run them.
 
 ## Run it yourself
 
 Nothing is sent to HubSpot.
 
 - Node, with version 22 or later, in this folder: `npm ci --ignore-scripts`, then `node run.mjs 14.1.3`.
-- The others: start `node standin/serve.mjs`, install the dependencies in the folder of the SDK, call its `run` file, then `node compare.mjs python` (or `php`, `ruby`, `typescript`). The steps are in [the workflow](../../.github/workflows/repro-sdk-others.yml).
+- The others: start `node standin/serve.mjs`, install the dependencies in the folder of the SDK, call its `run` file, then `node compare.mjs python` (or `php`, `ruby`, `typescript`, `python-alpha`, `php-alpha`, `ruby-alpha`). The steps are in the workflows [for the older SDKs and TypeScript](../../.github/workflows/repro-sdk-others.yml) and [for the three alphas](../../.github/workflows/repro-sdk-alpha.yml).
 
 Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with HubSpot.

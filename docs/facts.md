@@ -88,10 +88,12 @@ The form of the answer can change what a user reads. In [our runs against a stan
 | Request | Answer |
 |---|---|
 | `POST /oauth/2026-03/token/introspect`, the fields as a form | 200 `{"active":false}` |
-| `POST /oauth/2026-03/token/introspect`, the same fields as JSON (`Content-Type: application/json`) | **415**, empty body |
-| `POST /oauth/2026-03/token`, `grant_type=refresh_token`, as JSON | **415**, empty body |
+| `POST /oauth/2026-03/token/introspect`, the same fields as JSON (`Content-Type: application/json`) | **415** |
+| `POST /oauth/2026-03/token`, `grant_type=refresh_token`, as JSON | **415** |
 | `POST /oauth/2026-03/token`, with the form's `Content-Type` and an empty body | 400 `{"status":"BAD_GRANT_TYPE","message":"missing or unknown grant type","correlationId":"…","error":"invalid_request","error_description":"missing or unknown grant type"}` |
 | `POST /oauth/2026-03/token/introspect`, with the form's `Content-Type` and an empty body | 400, the same text as without `client_id` and `client_secret` |
+
+The body of the 415 is not always the same. We noted an empty body here. A second check sent the same five requests with curl at 04:04 UTC and got the same statuses, but both 415 answers had a small HTML page with "HTTP ERROR 415" and "Unsupported Media Type". We do not know what makes the difference. So look at the status, not at the body.
 
 We did not send a revoke, and we could not try real values.
 

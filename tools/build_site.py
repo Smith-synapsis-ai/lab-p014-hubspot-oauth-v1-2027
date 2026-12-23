@@ -646,6 +646,21 @@ def sdk_run_table(data) -> str:
             + trs + "</tbody></table></div>")
 
 
+def failed_sdk_table(data) -> str:
+    """The new SDKs whose OAuth calls failed in the runs of repro/sdk/*-alpha/."""
+    new = data["facts"]["new_sdks"]
+    listed = {s["name"].lower(): s for s in new["list"]}
+    trs = "".join(
+        f'<tr><th scope="row">{esc(listed[x["id"]]["name"])}<span class="soft">{link(listed[x["id"]]["registry_url"], listed[x["id"]]["package"])} {esc(x["version"])}</span></th>'
+        f'<td data-label="What it sends">{esc(x["sends"])}</td>'
+        f'<td data-label="What your code gets"><code>{esc(x["error"])}</code><span class="soft">{esc(x["status"])}</span></td>'
+        f'<td data-label="Inactive token, with your own form"><code>{esc(x["own_form"])}</code><span class="soft">{esc(x["means"])}</span></td>'
+        f'<td data-label="Our run">{link(REPO + "/actions/runs/" + x["run"], "run " + x["run"])}<span class="soft">{esc(x["runtime"])}</span></td></tr>\n'
+        for x in new["failed"])
+    return ('<div class="scroll"><table class="stack" id="alphas"><thead><tr><th scope="col">New SDK (alpha)</th><th scope="col">What it sends</th><th scope="col">What your code gets</th><th scope="col">Inactive token, with your own form</th><th scope="col">Our run</th></tr></thead><tbody>\n'
+            + trs + "</tbody></table></div>")
+
+
 def new_sdk_list(data) -> str:
     return "<ul>" + "".join(f'<li>{esc(s["name"])}: {link(s["registry_url"], s["package"])} {esc(s["latest"])} ({esc(s["registry"])}, {day(s["date"])})</li>' for s in data["facts"]["new_sdks"]["list"]) + "</ul>"
 
@@ -750,11 +765,12 @@ raise 'HubSpot did not confirm this token' unless info&.active # info is nil whe
 def sdk_page(data) -> str:
     sdks = {s["id"]: s for s in data["facts"]["sdks"]}
     node = sdks["node"]
+    new_sdks = data["facts"]["new_sdks"]
     return question_page(
         data, SDK, "sdk",
         "Will HubSpot's SDKs move to the new OAuth endpoints? Do I need to stop using them?",
         "HubSpot's Node, Python, PHP and Ruby clients now have an oauth.v3 client, but the old tokensApi calls still go to OAuth v1. Which release you need, and the old and the new call side by side.",
-        "You do not have to stop using HubSpot's SDK, but a new release alone does not save you. The Node, Python, PHP and Ruby clients got a second OAuth client, <code>oauth.v3</code>, in October and November 2026. The old calls are still there and still go to v1. You must change your own code.",
+        "You do not have to stop using HubSpot's SDK, but a new release alone does not save you. The Node, Python, PHP and Ruby clients got a second OAuth client, <code>oauth.v3</code>, in October and November 2026. The old calls are still there and still go to v1. You must change your own code. HubSpot\'s new SDKs for Python, PHP and Ruby, still alpha versions, are not a way out yet: <a href=\"#dated\">they could not get or refresh a token in our run</a>.",
         [("releases", "Which release do I need?",
           f'<p>At least the one under “First release with v3”. The release before it has no v3 client: we read {", ".join(esc(s["name"] + " " + s["before"]) for s in sdks.values())} too.</p>'
           + sdk_table(data)
@@ -763,6 +779,7 @@ def sdk_page(data) -> str:
           "<p>We ran the OAuth calls of the latest releases on 23 December 2026: get tokens for a code, refresh a token, look up a token, revoke one. HubSpot was a stand-in that we wrote, so this shows what the SDKs do, not what HubSpot does.</p>"
           + sdk_run_table(data)
           + '<p>The lookup is the difference that matters. For a made-up token, HubSpot answered status 200 with only <code>{"active":false}</code>, and we gave that answer to each SDK. Whether HubSpot answers the same for a real token that expired, we do not know.</p>'
+          '<p>HubSpot\'s new SDKs for Python, PHP and Ruby are not in this table, because <a href="#dated">they could not get, refresh or look up a token</a>.</p>'
           f'<p class="soft">“Work” means: a good code and a good refresh token gave tokens, a bad one ended in an error of the SDK with status 400, and the revocation gave no error. The lookup of an active token gave its details in all five. When v1 was gone, our stand-in answered 404; HubSpot has not said what v1 will answer. {link(REPO + "/tree/main/repro/sdk#readme", "All calls and results")}.</p>'),
          ("mine", "Does this touch my code?",
           "<p>Yes, if your code uses one of the names under “Still on v1”: they get a token, refresh a token, or ask whom a token belongs to. These calls go to the endpoints that HubSpot ends on 16 February 2027.</p>"
@@ -789,16 +806,22 @@ def sdk_page(data) -> str:
           "<p>The Ruby client wants an access token or a key before it makes any call, also the one that gets the first token. We passed a made-up text. The SDK sends that text as an <code>Authorization</code> header. The real HubSpot gave the same answer, status 400, to a made-up refresh with and without such a header.</p>"
           '<p class="soft">The examples are adapted from the README and the source of the releases in the table. We ran the same calls against our stand-in, and nothing with a real HubSpot app. The <code>raise</code> line in the Ruby example is ours and was not part of the run.</p>'),
          ("dated", "Will the SDKs call /oauth/2026-03/?",
-          "<p>The older SDKs for Node, Python, PHP and Ruby do not, in the releases that we read: their new client calls <code>/oauth/v3/</code>. But HubSpot has a second set of SDKs on the same registries, and those call <code>/oauth/2026-03/</code>. They are alpha versions.</p>"
+          "<p>The older SDKs for Node, Python, PHP and Ruby do not, in the releases that we read: their new client calls <code>/oauth/v3/</code>. But HubSpot has a second set of SDKs, and those call <code>/oauth/2026-03/</code>. They are alpha versions.</p>"
           + new_sdk_list(data)
-          + f'<p>The README of the first one says that it provides {said(data, "new_sdk")}. We ran that one: a code, a refresh and a lookup work against our stand-in, and a token that is not active gives a plain <code>active: false</code>. We only read the other three. They are other packages, and the calls look different, so this is a change of library, not an update.</p>'
+          + f'<p>The README of the first one says that it provides {said(data, "new_sdk")}. We ran that one: a code, a refresh and a lookup work against our stand-in, and a token that is not active gives a plain <code>active: false</code>.</p>'
+          "<p><strong>We ran the ones for Python, PHP and Ruby too, and they could not get, refresh or look up a token.</strong> HubSpot wants the fields of these calls as a form. These three SDKs do not send that form:</p>"
+          + failed_sdk_table(data)
+          + f'<p>In the run, a good code, a good refresh token and an active token all ended in the error of the table. HubSpot was a stand-in again, but its two refusals are the ones that the real HubSpot gave us on 23 December 2026 for made-up values: status 415 for JSON, status 400 for an empty form. The same lookup as a form got status 200. The revocation does not send the form either. Ruby stops there with the same error. Python and PHP gave no error, but our stand-in does not check the fields of a revocation, so we cannot say what HubSpot does with it. {link(REPO + "/blob/main/docs/facts.md", "What we sent and got")}.</p>'
+          f'<p>The SDKs for Go and Java send JSON too. We read that in their code and did not run them. For Go, somebody {link(new_sdks["go_issue"]["url"], "reported it to HubSpot")} on {day(new_sdks["go_issue"]["date"])}: status 415 for JSON, status 200 for a form.</p>'
+          f'<p>If you want one of these three SDKs all the same, make the form yourself and send it with <code>client.post</code> (Python) or <code>client.request</code> (PHP, Ruby). In our run that gave the tokens for a code and for a refresh. {link(REPO + "/blob/main/repro/sdk/README.md#send-the-form-yourself", "The code")}. Look at the table before you check <code>active</code>: for a token that is not active, PHP and Ruby then give you plain data, not an object of the SDK. And keep the text of the Ruby error out of your logs: it has your client secret in it.</p>'
+          "<p>The new SDKs are other packages, and the calls look different, so this is a change of library, not an update.</p>"
           "<p>A contributor to the PHP SDK wrote about the dated versions on 9 December 2026, without a name for the new SDK:</p>"
           + quote(data, "php_sdk")
           + f'<p>For the older Node SDK the question is open. An issue in HubSpot\'s repository asks: {said(data, "node_question")} It had no comment when we looked.</p>'),
          ("enough", "Is v3 good enough?",
           f'<p>For 16 February 2027, as far as we can see, yes: HubSpot\'s notice lists four v1 endpoints and no v3 endpoint, and we found no date on which v3 OAuth calls stop. But HubSpot ends the support for v3 in September 2027, and it says: {said(data, "no_step")}</p>'
           "<p>So you have three ways:</p><ul><li><strong>Use <code>oauth.v3</code> of the SDK now</strong>, and move again before September 2027.</li>"
-          "<li><strong>Use the new SDK</strong> (<a href=\"#dated\">above</a>) for the login. It calls 2026-03 today, but it is an alpha version.</li>"
+          "<li><strong>Use the new SDK for TypeScript and JavaScript</strong> (<a href=\"#dated\">above</a>) for the login. It calls 2026-03 today, but it is an alpha version. The new ones for Python, PHP and Ruby are no choice for the login yet, unless you send the form yourself.</li>"
           f'<li><strong>Get the token without the SDK</strong>, from the dated address (<a href="../{FIX}#own">the calls</a>), and give it to the SDK: <code>hubspotClient.setAccessToken(…)</code> in Node, <code>api_client.access_token = …</code> in Python.</li></ul>'
           f'<p>On HubSpot\'s plan, 2026-03 loses its support in September 2027 too, the same month as v3. So the new SDK does not save you a later update. <a href="../{VERSIONS}">v3, 2026-03 or 2026-09</a> compares the versions.</p>')],
         ["@hubspot/api-client", "hubspot-api-client", "hubspot/api-client", "tokensApi", "HubSpot OAuth v1"], wide=True)
@@ -830,7 +853,7 @@ def refresh_page(data) -> str:
           "<p>Refresh one token of your own app on the new address and compare the answer with the one from v1. Take a test account if you have one. This is the call from HubSpot's migration guide:</p>"
           + pre(REFRESH_CURL)
           + "<p>Save the <code>refresh_token</code> from each answer, not only the <code>access_token</code>. And do not cut tokens to a fixed length:</p>" + quote(data, "token_size")
-          + f'<p>Our sign-in runs of the login libraries do not cover the refresh. For HubSpot\'s SDKs we did run it, against a stand-in for HubSpot: <a href="../{SDK}#ran">the refresh works through <code>oauth.v3</code></a> in Node, Python, PHP and Ruby. That shows that the SDKs send the four fields that HubSpot\'s guide asks for. It does not show what HubSpot does with an old token.</p>'),
+          + f'<p>Our sign-in runs of the login libraries do not cover the refresh. For HubSpot\'s SDKs we did run it, against a stand-in for HubSpot: <a href="../{SDK}#ran">the refresh works through <code>oauth.v3</code></a> in Node, Python, PHP and Ruby. That shows that the SDKs send the four fields that HubSpot\'s guide asks for. It does not show what HubSpot does with an old token. With HubSpot\'s new SDKs for Python, PHP and Ruby, which are alpha versions, <a href="../{SDK}#dated">the refresh failed</a>.</p>'),
          ("bad", "I get BAD_REFRESH_TOKEN. Is that the end of v1?",
           "<p>Before 16 February 2027, probably not: HubSpot says that v1 stays accessible until then. Airbyte got the same <code>400 BAD_REFRESH_TOKEN</code> for old test tokens on v1 and on 2026-03, so a new address does not repair such a token.</p>"
           "<p>We saw the same with a made-up refresh token on 23 December 2026: the real addresses <code>/oauth/v1/token</code>, <code>/oauth/v3/token</code>, <code>/oauth/2026-03/token</code> and <code>/oauth/2026-09/token</code> all answered status 400, <code>BAD_REFRESH_TOKEN</code>, “missing or invalid refresh token”.</p>"
@@ -854,7 +877,7 @@ def introspect_page(data) -> str:
         ("The path without <code>/token/</code>", f'HubSpot\'s {link(V3_GUIDE, "v3 guide")} has <code>/oauth/v3/token/introspect</code>, but its own changelog uses a short form: {said(data, "short_path")} We did not try the short one. Does your lookup answer 404? Then look at the path first.'),
         ("A <code>GET</code>, with the token in the address or in an <code>Authorization: Bearer</code> header", "In v1 the lookup was a <code>GET</code> with the token in the address. The new one is a <code>POST</code>, and the token goes into the form."),
         ("A field with the name <code>access_token</code>", f'The field is <code>token</code>, for both kinds of token. HubSpot\'s v3 guide lists <code>access_token</code> and <code>refresh_token</code> instead. Its {link(REF_INTROSPECT, "API reference")} and its {link(GUIDE, "migration guide")} say <code>token</code>.'),
-        ("A JSON body", "The reference lists one format, <code>application/x-www-form-urlencoded</code>."),
+        ("A JSON body", "The reference lists one format, <code>application/x-www-form-urlencoded</code>. We sent the fields as JSON, with made-up values, on 23 December 2026: status 415, “Unsupported Media Type”."),
         ("Only the status is checked", 'A made-up token got status 200. Check <code>active</code>.'),
     ]
     fields = [
@@ -878,7 +901,7 @@ def introspect_page(data) -> str:
           '<p>It means that HubSpot does not see the token as active. On 22 December 2026 the real endpoint answered a made-up app and a made-up token with status 200 and only <code>{"active":false}</code>.</p>'
           "<p>So stop the sign-in when <code>active</code> is not true. A check of the status alone lets a bad token through. We do not know what a real token gets when the client secret is wrong: we tried only made-up values.</p>"
           f'<p>In our runs against a stand-in for HubSpot, the changed libraries refused such a token: {run_link(data, "js", "Auth.js and next-auth")}, {run_link(data, "better", "Better Auth")}, {run_link(data, "py", "django-allauth and Python Social Auth")}. <a href="../{FIX}">The code with the check</a>.</p>'
-          f'<p>Do you use one of HubSpot\'s SDKs? With this answer, the <code>oauth.v3</code> lookup of <code>@hubspot/api-client</code> {sdks["node"]["latest"]} for Node throws a <code>TypeError</code>, and the one of <code>hubspot-api-client</code> {sdks["ruby"]["latest"]} for Ruby returns <code>nil</code>. The same clients for Python and PHP give <code>active</code> as false, and so does HubSpot\'s new <code>@hubspot/sdk</code>, an alpha version. <a href="../{SDK}#ran">What we ran</a>.</p>'),
+          f'<p>Do you use one of HubSpot\'s SDKs? With this answer, the <code>oauth.v3</code> lookup of <code>@hubspot/api-client</code> {sdks["node"]["latest"]} for Node throws a <code>TypeError</code>, and the one of <code>hubspot-api-client</code> {sdks["ruby"]["latest"]} for Ruby returns <code>nil</code>. The same clients for Python and PHP give <code>active</code> as false, and so does HubSpot\'s new <code>@hubspot/sdk</code>, an alpha version. <a href="../{SDK}#ran">What we ran</a>. The new alpha SDKs for Python, PHP and Ruby do not send the form, so <a href="../{SDK}#dated">their lookup fails</a> for a good token too.</p>'),
          ("fields", "Which fields come back?",
           f'<p>For an access token, the names that a login needs are the same as in v1: <code>user</code>, <code>user_id</code>, <code>hub_id</code> and <code>hub_domain</code>.</p>{rows(("Field", "Compared with v1"), fields, True)}'
           f'<p>HubSpot\'s migration guide writes some names in another way, such as <code>tokenType</code>, <code>clientId</code> and <code>appId</code>. The {link(REF_INTROSPECT, "API reference")} and the example answers in the {link(LATEST_GUIDE, "2026-09 guide")} have <code>token_type</code>, <code>client_id</code> and <code>app_id</code>.</p>'),
@@ -890,7 +913,7 @@ def introspect_page(data) -> str:
 def versions_page(data) -> str:
     rows = [      # version, who names it, HubSpot's plan, what we tried
         ("v3", f'HubSpot\'s guides for new apps: {link(PLATFORM_GUIDE, "Working with OAuth")} and the {link(QUICKSTART, "quickstart")}. The <a href="../{SDK}">older SDKs</a> call it with <code>oauth.v3</code>.', "Unsupported after September 2027", "A lookup with made-up values: 200 <code>{\"active\":false}</code>"),
-        ("2026-03", f'The {link(CHANGELOG, "v1 notice")} and the {link(GUIDE, "migration guide")}. HubSpot\'s <a href="../{SDK}#dated">new SDKs</a>, still alpha versions, call it.', "Unsupported from September 2027", "The same answer to the same lookup. <a href=\"../\">Our sign-in runs</a> with the fix use this version, against a stand-in. Our patches for the source code of Better Auth, Auth.js and next-auth use 2026-09, tested with a mock of HubSpot"),
+        ("2026-03", f'The {link(CHANGELOG, "v1 notice")} and the {link(GUIDE, "migration guide")}. HubSpot\'s <a href="../{SDK}#dated">new SDKs</a>, still alpha versions, call it. In our runs against a stand-in, the one for TypeScript got tokens there, and those for Python, PHP and Ruby did not', "Unsupported from September 2027", "The same answer to the same lookup. <a href=\"../\">Our sign-in runs</a> with the fix use this version, against a stand-in. Our patches for the source code of Better Auth, Auth.js and next-auth use 2026-09, tested with a mock of HubSpot"),
         ("2026-09", f'The newest {link(LATEST_GUIDE, "OAuth guide")} and API reference', "Unsupported from March 2028", "The same answer to the same lookup. A made-up code at its token address: status 400, with the same fields and texts as on 2026-03"),
     ]
     trs = "".join(f'<tr><th scope="row"><code>/oauth/{v}/</code></th><td data-label="Who names it">{a}</td><td data-label="HubSpot\'s plan">{b}</td><td data-label="What we tried">{c}</td></tr>' for v, a, b, c in rows)

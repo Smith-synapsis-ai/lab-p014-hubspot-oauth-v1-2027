@@ -309,7 +309,78 @@
         "latest": "0.1.0.pre.alpha.9",
         "date": "2026-05-27",
         "file": "lib/hubspot_sdk/resources/auth/oauth.rb:28"
+      },
+      {
+        "name": "Go",
+        "package": "hubspot-sdk-go",
+        "registry": "Go module proxy",
+        "registry_url": "https://pkg.go.dev/github.com/HubSpot/hubspot-sdk-go",
+        "latest": "v0.1.0-alpha.5",
+        "date": "2026-05-27",
+        "file": "auth/oauth.go:40"
+      },
+      {
+        "name": "Java",
+        "package": "com.hubspot.sdk:hubspot-java",
+        "registry": "Maven Central",
+        "registry_url": "https://central.sonatype.com/artifact/com.hubspot.sdk/hubspot-java",
+        "latest": "0.1.0-alpha.8",
+        "date": "2026-05-27",
+        "file": "com/hubspot/sdk/services/blocking/auth/OAuthServiceImpl.kt:82"
       }
-    ]
+    ],
+    "failed": [
+      {
+        "id": "python",
+        "version": "0.1.0a9",
+        "run": "51241946919",
+        "runtime": "Python 3.12.3",
+        "expect": "repro/sdk/python-alpha/expect.json",
+        "sends": "The fields as JSON",
+        "error": "APIStatusError",
+        "status": "status 415",
+        "own_form": "active = False",
+        "means": "The object of the SDK.",
+        "files": [
+          "hubspot_sdk/_base_client.py:565",
+          "hubspot_sdk/_base_client.py:675"
+        ]
+      },
+      {
+        "id": "php",
+        "version": "0.1.0-alpha.9",
+        "run": "51241946919",
+        "runtime": "PHP 8.3.6",
+        "expect": "repro/sdk/php-alpha/expect.json",
+        "sends": "An empty form",
+        "error": "BadRequestException",
+        "status": "status 400",
+        "own_form": "['active' => false]",
+        "means": "A plain array, not the object of the SDK.",
+        "files": [
+          "src/Core/Util.php:319"
+        ]
+      },
+      {
+        "id": "ruby",
+        "version": "0.1.0.pre.alpha.9",
+        "run": "51241946919",
+        "runtime": "Ruby 3.2.3",
+        "expect": "repro/sdk/ruby-alpha/expect.json",
+        "sends": "Nothing. It stops before the request",
+        "error": "NoMatchingPatternError",
+        "status": "no request, so no status",
+        "own_form": "{active: false}",
+        "means": "A plain Hash, not the object of the SDK. .active on it ends in a NoMethodError.",
+        "files": [
+          "lib/hubspot_sdk/internal/util.rb:648",
+          "lib/hubspot_sdk/internal/transport/pooled_net_requester.rb:76"
+        ]
+      }
+    ],
+    "go_issue": {
+      "url": "https://github.com/HubSpot/hubspot-sdk-go/issues/7",
+      "date": "2026-07-08"
+    }
   }
 }
