@@ -1,0 +1,74 @@
+name: repro-sdk-others
+# Calls the OAuth methods of HubSpot's SDKs for Python, PHP and Ruby, and of its new TypeScript SDK (@hubspot/sdk),
+# against a stand-in for api.hubapi.com. Green means: each call ended as repro/sdk/<sdk>/expect.json says, also where that
+# is an error. No secrets, all credentials are made up, and the real address is blocked on the runner.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - repro/sdk/python/**
+      - repro/sdk/php/**
+      - repro/sdk/ruby/**
+      - repro/sdk/typescript/**
+      - repro/sdk/standin/**
+      - repro/sdk/compare.mjs
+      - .github/workflows/repro-sdk-others.yml
+permissions:
+  contents: read
+jobs:
+  sdk:
+    name: ${{ matrix.sdk }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [python, php, ruby, typescript]
+    defaults:
+      run:
+        working-directory: repro/sdk/${{ matrix.sdk }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, Python
+        if: matrix.sdk == 'python'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q --only-binary :all: -r requirements.txt
+          "$RUNNER_TEMP/venv/bin/pip" freeze
+      - name: Install, PHP
+        if: matrix.sdk == 'php'
+        run: |
+          composer install --no-interaction --no-progress --no-scripts --no-plugins
+          cat composer.lock
+      - name: Install, Ruby
+        if: matrix.sdk == 'ruby'
+        run: |
+          sudo apt-get install -y -qq ruby-dev ruby-bundler > /dev/null
+          bundle config set --local path "$RUNNER_TEMP/gems"
+          bundle install
+          cat Gemfile.lock
+      - name: Install, TypeScript
+        if: matrix.sdk == 'typescript'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Block the real address
+        run: |
+          echo '127.0.0.1 api.hubapi.com' | sudo tee -a /etc/hosts
+          ! curl -s -m 5 https://api.hubapi.com/
+      - name: Start the stand-in
+        run: |
+          node ../standin/serve.mjs > "$RUNNER_TEMP/standin.log" 2>&1 &
+          curl -s --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8400/take/today
+      - name: Call the SDK
+        run: |
+          case ${{ matrix.sdk }} in
+            python) "$RUNNER_TEMP/venv/bin/python" run.py ;;
+            php) php run.php ;;
+            ruby) bundle exec ruby run.rb ;;
+            typescript) node run.mjs ;;
+          esac
+      - name: Compare with expect.json
+        run: node ../compare.mjs .

@@ -1,0 +1,527 @@
+{
+ "introspect_token, active access token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenInfoResponseBaseIF",
+   "value": {
+    "active": true,
+    "token": "lab-access-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "signed_access_token": {
+     "expires_at": 1769213087721,
+     "scopes": "x",
+     "hub_id": 1234567,
+     "user_id": 222222,
+     "app_id": 111111,
+     "signature": "x",
+     "scope_to_scope_group_pks": "x",
+     "new_signature": "x",
+     "hublet": "na1",
+     "trial_scopes": "",
+     "trial_scope_to_scope_group_pks": "",
+     "is_user_level": false,
+     "is_private_distribution": true
+    },
+    "expires_in": 1789,
+    "is_private_distribution": true,
+    "token_use": "access_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "introspect_token, active refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenInfoResponseBaseIF",
+   "value": {
+    "active": true,
+    "token": "lab-refresh-token",
+    "client_id": "lab-client-id",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "token_use": "refresh_token",
+    "token_type": "Bearer"
+   }
+  }
+ },
+ "introspect_token, {\"active\":false}": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "made-up-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenInfoResponseBaseIF",
+   "value": {
+    "active": false,
+    "token_use": "refresh_token"
+   }
+  }
+ },
+ "introspect_token, no client secret": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "ApiException",
+   "message": "(400)\nReason: Bad Request\nHTTP response headers: …\nHTTP response body: {\"status\":\"error\",\"message\":\"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\"}\n",
+   "status": 400,
+   "body": "{\"status\":\"error\",\"message\":\"Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\"}"
+  }
+ },
+ "get_token, good code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenResponseIF",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "get_token, unknown code": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "made-up-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "ApiException",
+   "message": "(400)\nReason: Bad Request\nHTTP response headers: …\nHTTP response body: {\"status\":\"BAD_AUTH_CODE\",\"message\":\"missing or unknown auth code\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\",\"error\":\"invalid_request\",\"error_description\":\"missing or unknown auth code\"}\n",
+   "status": 400,
+   "body": "{\"status\":\"BAD_AUTH_CODE\",\"message\":\"missing or unknown auth code\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\",\"error\":\"invalid_request\",\"error_description\":\"missing or unknown auth code\"}"
+  }
+ },
+ "get_token, good refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "lab-refresh-token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenResponseIF",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-new-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "access_token"
+   }
+  }
+ },
+ "get_token, unknown refresh token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "made-up-token"
+    },
+    "status": 400
+   }
+  ],
+  "result": {
+   "threw": "ApiException",
+   "message": "(400)\nReason: Bad Request\nHTTP response headers: …\nHTTP response body: {\"status\":\"BAD_REFRESH_TOKEN\",\"message\":\"missing or invalid refresh token\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\",\"error\":\"invalid_request\",\"error_description\":\"missing or invalid refresh token\"}\n",
+   "status": 400,
+   "body": "{\"status\":\"BAD_REFRESH_TOKEN\",\"message\":\"missing or invalid refresh token\",\"correlationId\":\"00000000-0000-0000-0000-000000000000\",\"error\":\"invalid_request\",\"error_description\":\"missing or invalid refresh token\"}"
+  }
+ },
+ "get_token, answer without token_use": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code-guide-example",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenResponseIF",
+   "value": {
+    "token_type": "bearer",
+    "refresh_token": "lab-refresh-token",
+    "access_token": "lab-access-token",
+    "hub_id": 1234567,
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1800,
+    "token_use": "client_credentials"
+   }
+  }
+ },
+ "revoke_token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v3/token/revoke",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-refresh-token",
+     "token_type_hint": "refresh_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "None"
+  }
+ },
+ "api_request lookup, active access token": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "lab-access-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "dict",
+   "value": {
+    "status": 200,
+    "body": {
+     "active": true,
+     "token": "lab-access-token",
+     "client_id": "lab-client-id",
+     "user_id": 222222,
+     "hub_id": 1234567,
+     "app_id": 111111,
+     "user": "jdoe@example.com",
+     "hub_domain": "example.com",
+     "scopes": [
+      "oauth",
+      "crm.objects.contacts.read"
+     ],
+     "signed_access_token": {
+      "expiresAt": 1769213087721,
+      "scopes": "x",
+      "hubId": 1234567,
+      "userId": 222222,
+      "appId": 111111,
+      "signature": "x",
+      "scopeToScopeGroupPks": "x",
+      "newSignature": "x",
+      "hublet": "na1",
+      "trialScopes": "",
+      "trialScopeToScopeGroupPks": "",
+      "isUserLevel": false,
+      "isPrivateDistribution": true
+     },
+     "expires_in": 1789,
+     "is_private_distribution": true,
+     "token_use": "access_token",
+     "token_type": "Bearer"
+    }
+   }
+  }
+ },
+ "api_request lookup, {\"active\":false}": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/2026-03/token/introspect",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "token": "made-up-token",
+     "token_type_hint": "access_token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "dict",
+   "value": {
+    "status": 200,
+    "body": {
+     "active": false
+    }
+   }
+  }
+ },
+ "access_tokens_api.get, v1 as today": {
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/oauth/v1/access-tokens/lab-access-token",
+    "type": "application/json",
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "AccessTokenInfoResponse",
+   "value": {
+    "token": "lab-access-token",
+    "user_id": 222222,
+    "hub_id": 1234567,
+    "app_id": 111111,
+    "user": "jdoe@example.com",
+    "hub_domain": "example.com",
+    "scopes": [
+     "oauth",
+     "crm.objects.contacts.read"
+    ],
+    "expires_in": 1789,
+    "token_type": "access"
+   }
+  }
+ },
+ "access_tokens_api.get, v1 gone (404, JSON)": {
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/oauth/v1/access-tokens/lab-access-token",
+    "type": "application/json",
+    "status": 404
+   }
+  ],
+  "result": {
+   "threw": "NotFoundException",
+   "message": "(404)\nReason: Not Found\nHTTP response headers: …\nHTTP response body: {\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}\n",
+   "status": 404,
+   "body": "{\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}"
+  }
+ },
+ "access_tokens_api.get, v1 gone (404, HTML)": {
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/oauth/v1/access-tokens/lab-access-token",
+    "type": "application/json",
+    "status": 404
+   }
+  ],
+  "result": {
+   "threw": "NotFoundException",
+   "message": "(404)\nReason: Not Found\nHTTP response headers: …\nHTTP response body: <html><body><h2>HTTP ERROR 404</h2></body></html>\n",
+   "status": 404,
+   "body": "<html><body><h2>HTTP ERROR 404</h2></body></html>"
+  }
+ },
+ "tokens_api.create, v1 as today": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v1/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenResponseIF",
+   "value": {
+    "access_token": "lab-access-token",
+    "refresh_token": "lab-refresh-token",
+    "token_type": "bearer",
+    "expires_in": 1800
+   }
+  }
+ },
+ "tokens_api.create, v1 gone (404, JSON)": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v1/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "authorization_code",
+     "code": "lab-code",
+     "redirect_uri": "https://app.example.com/callback"
+    },
+    "status": 404
+   }
+  ],
+  "result": {
+   "threw": "NotFoundException",
+   "message": "(404)\nReason: Not Found\nHTTP response headers: …\nHTTP response body: {\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}\n",
+   "status": 404,
+   "body": "{\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}"
+  }
+ },
+ "tokens_api.create, refresh, v1 as today": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v1/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "lab-refresh-token"
+    },
+    "status": 200
+   }
+  ],
+  "result": {
+   "returned": "TokenResponseIF",
+   "value": {
+    "access_token": "lab-new-access-token",
+    "refresh_token": "lab-refresh-token",
+    "token_type": "bearer",
+    "expires_in": 1800
+   }
+  }
+ },
+ "tokens_api.create, refresh, v1 gone (404, JSON)": {
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/oauth/v1/token",
+    "type": "application/x-www-form-urlencoded",
+    "form": {
+     "client_id": "lab-client-id",
+     "client_secret": "lab-client-secret",
+     "grant_type": "refresh_token",
+     "refresh_token": "lab-refresh-token"
+    },
+    "status": 404
+   }
+  ],
+  "result": {
+   "threw": "NotFoundException",
+   "message": "(404)\nReason: Not Found\nHTTP response headers: …\nHTTP response body: {\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}\n",
+   "status": 404,
+   "body": "{\"status\":\"error\",\"message\":\"stand-in: v1 is gone\"}"
+  }
+ }
+}

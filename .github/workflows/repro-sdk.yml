@@ -7,7 +7,14 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["repro/sdk/**", "!repro/sdk/README.md", ".github/workflows/repro-sdk.yml"]
+    paths:
+      - "repro/sdk/**"
+      - "!repro/sdk/README.md"
+      - "!repro/sdk/python/**"
+      - "!repro/sdk/php/**"
+      - "!repro/sdk/ruby/**"
+      - "!repro/sdk/typescript/**"
+      - .github/workflows/repro-sdk.yml
 permissions:
   contents: read
 jobs:

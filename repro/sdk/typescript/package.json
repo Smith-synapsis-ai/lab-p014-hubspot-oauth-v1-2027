@@ -1,0 +1,9 @@
+{
+  "name": "lab-p014-repro-sdk-typescript",
+  "private": true,
+  "description": "HubSpot's new TypeScript SDK against a stand-in for api.hubapi.com. Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).",
+  "type": "module",
+  "dependencies": {
+    "@hubspot/sdk": "0.1.0-alpha.11"
+  }
+}
