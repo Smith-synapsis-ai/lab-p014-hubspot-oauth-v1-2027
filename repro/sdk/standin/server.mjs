@@ -1,0 +1,96 @@
+// A stand-in for api.hubapi.com, for runs of HubSpot's Node SDK. Listens on 127.0.0.1, plain HTTP.
+//
+// v1: "today"    v1 answers as in December 2026
+//     "gone"     v1 answers 404 with a small JSON body
+//     "gonehtml" v1 answers 404 with an HTML page
+// HubSpot has NOT said which status or body v1 will return after 16 February 2027, only that calls "will begin
+// returning errors". The two "gone" modes are our guesses.
+//
+// Where the other answers come from:
+// - lookup, active token: the examples in HubSpot's v3 guide
+// - lookup, any other token: 200 {"active":false}, the answer the lab got from api.hubapi.com on 22 December 2026 for a
+//   made-up app and token, on /oauth/v3/, /oauth/2026-03/ and /oauth/2026-09/ (docs/facts.md)
+// - lookup without client_id and client_secret, and an unknown code: the lab's own requests, same day
+// - tokens: the example in HubSpot's v3 guide plus "token_use", which HubSpot's reference lists as always present.
+//   The code "lab-code-guide-example" gets the guide's example as printed there, without "token_use".
+// - revoke: 200 with an empty body, as the changelog of SDK 14.1.3 describes it
+// All values are made up. Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+import { createServer } from 'node:http'
+
+export const APP = { id: 'lab-client-id', secret: 'lab-client-secret' }
+const JSON_TYPE = 'application/json;charset=utf-8'
+const HTML_TYPE = 'text/html;charset=utf-8'
+const CORRELATION = '00000000-0000-0000-0000-000000000000'
+
+const SCOPES = ['oauth', 'crm.objects.contacts.read']
+const WHO = { user_id: 222222, hub_id: 1234567, app_id: 111111, user: 'jdoe@example.com', hub_domain: 'example.com' }
+const GUIDE_TOKENS = {
+  token_type: 'bearer', refresh_token: 'lab-refresh-token', access_token: 'lab-access-token', hub_id: 1234567,
+  scopes: SCOPES, expires_in: 1800,
+}
+const ACTIVE = {
+  'lab-access-token': {
+    active: true, token: 'lab-access-token', client_id: APP.id, ...WHO, scopes: SCOPES,
+    signed_access_token: { expiresAt: 1769213087721, scopes: 'x', hubId: 1234567, userId: 222222, appId: 111111,
+      signature: 'x', scopeToScopeGroupPks: 'x', newSignature: 'x', hublet: 'na1', trialScopes: '',
+      trialScopeToScopeGroupPks: '', isUserLevel: false, isPrivateDistribution: true },
+    expires_in: 1789, is_private_distribution: true, token_use: 'access_token', token_type: 'Bearer',
+  },
+  'lab-refresh-token': {
+    active: true, token: 'lab-refresh-token', client_id: APP.id, ...WHO, scopes: SCOPES, token_use: 'refresh_token',
+    token_type: 'Bearer',
+  },
+}
+
+const json = (status, body) => ({ status, type: JSON_TYPE, body: JSON.stringify(body) })
+const badCode = () => json(400, { status: 'BAD_AUTH_CODE', message: 'missing or unknown auth code',
+  correlationId: CORRELATION, error: 'invalid_request', error_description: 'missing or unknown auth code' })
+
+function exchange(form, tokens) {
+  const known = form.client_id === APP.id && form.client_secret === APP.secret && form.redirect_uri &&
+    form.grant_type === 'authorization_code'
+  return known && tokens[form.code] ? json(200, tokens[form.code]) : badCode()
+}
+
+function answer(v1, method, path, form) {
+  if (path.startsWith('/oauth/v1/')) {
+    if (v1 === 'gone') return json(404, { status: 'error', message: 'stand-in: v1 is gone' })
+    if (v1 === 'gonehtml') return { status: 404, type: HTML_TYPE, body: '<html><body><h2>HTTP ERROR 404</h2></body></html>' }
+    if (method === 'POST' && path === '/oauth/v1/token') return exchange(form, { 'lab-code': GUIDE_TOKENS })
+    if (method === 'GET' && path === '/oauth/v1/access-tokens/lab-access-token') {
+      return json(200, { token: 'lab-access-token', ...WHO, scopes: SCOPES, expires_in: 1789, token_type: 'access' })
+    }
+    return json(400, { status: 'error', message: 'The access token must have the correct format', correlationId: CORRELATION })
+  }
+  const [, job] = path.match(/^\/oauth\/(?:v3|2026-03)\/(token|token\/introspect|token\/revoke)$/) ?? []
+  if (method !== 'POST' || !job) return { status: 404, type: HTML_TYPE, body: '<html><body><h2>HTTP ERROR 404</h2></body></html>' }
+  if (job === 'token') {
+    return exchange(form, { 'lab-code': { ...GUIDE_TOKENS, token_use: 'access_token' }, 'lab-code-guide-example': GUIDE_TOKENS })
+  }
+  if (job === 'token/revoke') return { status: 200, body: '' }
+  if (!form.client_id || !form.client_secret || !form.token) {
+    return json(400, { status: 'error', message: 'Invalid request. The following x-www-form-urlencoded parameters are ' +
+      'required: client_id, client_secret, token', correlationId: CORRELATION })
+  }
+  const known = form.client_id === APP.id && form.client_secret === APP.secret && ACTIVE[form.token]
+  return json(200, known || { active: false })
+}
+
+/** Starts the stand-in; `requests` fills up with what it was sent. */
+export async function start(v1) {
+  const requests = []
+  const server = createServer(async (req, res) => {
+    let raw = ''
+    for await (const chunk of req) raw += chunk
+    const type = req.headers['content-type']
+    const isForm = (type ?? '').startsWith('application/x-www-form-urlencoded')
+    const form = isForm ? Object.fromEntries(new URLSearchParams(raw)) : {}
+    const { status, type: kind, body } = answer(v1, req.method, req.url, form)
+    requests.push({ method: req.method, path: req.url, ...(type && { type }), ...(isForm && { form }), status })
+    res.writeHead(status, { ...(kind && { 'Content-Type': kind }), 'Content-Length': Buffer.byteLength(body) })
+    res.end(body)
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const stop = () => { server.closeAllConnections(); return new Promise((resolve) => server.close(resolve)) }
+  return { url: `http://127.0.0.1:${server.address().port}`, requests, stop }
+}

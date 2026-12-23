@@ -119,7 +119,7 @@ The same change as a patch to the published file: [`better-auth-1.7.31.diff`](be
 
 Good to know:
 
-- Better Auth sends `code_verifier` (PKCE) to the token endpoint by default. Our stand-in ignores it, and HubSpot's guides do not list it, so we do not know what the new endpoint does with it. The helper has a `pkce` option.
+- Better Auth sends `code_verifier` (PKCE) to the token endpoint by default. Our stand-in ignores it. HubSpot's [2026-03 token reference](https://developers.hubspot.com/docs/api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token) lists `code_verifier` as a form field (type string, no description), but we have not seen what a real sign-in does with it. The helper has a `pkce` option.
 - Better Auth refuses a sign-in without an email address (`error=email_not_found`; read in the code, not run). HubSpot's reference marks `user`, the field with the email address, as optional.
 - We wrote [`better-auth/expect.json`](better-auth/expect.json) from reading the code, before the first run. 14 of 15 cases came out as written; in the other one we had left out the last sentences of the error page.
 - Not run: refreshing tokens (it uses the same token URL), linking HubSpot to a user who is already signed in, other databases, other versions.
@@ -127,7 +127,7 @@ Good to know:
 ## What this does not show
 
 - A sign-in against the real HubSpot. The stand-in follows HubSpot's documentation, plus the real error answers we got for made-up credentials. It leaves out `signed_access_token`, which HubSpot's reference lists in the introspect answer and these providers do not read.
-- Whether the new token endpoint accepts the extra `code_verifier` field that `@auth/core` and `better-auth` send (PKCE). Our stand-in ignores it. HubSpot's v1 and 2026-03 guides do not list it.
+- Whether the new token endpoint accepts the extra `code_verifier` field that `@auth/core` and `better-auth` send (PKCE). Our stand-in ignores it. HubSpot's [2026-03 token reference](https://developers.hubspot.com/docs/api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token) lists the field without describing it; we did not find it in its v1 guide or its migration guide.
 - Refreshing tokens, database adapters, and other versions.
 
 Where the v1 calls are: `@auth/core` `providers/hubspot.js` lines 69, 71 and 73; `next-auth` `providers/hubspot.js` lines 9, 10 and 32.
