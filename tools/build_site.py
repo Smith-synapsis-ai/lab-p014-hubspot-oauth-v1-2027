@@ -752,7 +752,7 @@ def refresh_page(data) -> str:
          ("airbyte", "What Airbyte reports",
           f"<p>Airbyte is changing its HubSpot connector from v1 to 2026-03. These are its tests, not ours, and its bots wrote the reports:</p>"
           f'<ul><li>With real test credentials: {said(data, "airbyte_grant")}.</li>'
-          f'<li>On a production connection, the old and the new build read the same data: {said(data, "airbyte_records")}. The new build knows only the 2026-03 address, so the refresh there must have worked.</li></ul>'
+          f'<li>On a production connection, the old and the new build read the same data: {said(data, "airbyte_records")}. Airbyte says that the new build knows only the 2026-03 address, and concludes that HubSpot accepts the refresh there.</li></ul>'
           "<p>The reports do not say through which address the refresh tokens were first made. The pull request was still open when we looked.</p>"),
          ("test", "How can I test it?",
           "<p>Refresh one token of your own app on the new address and compare the answer with the one from v1. Take a test account if you have one. This is the call from HubSpot's migration guide:</p>"
