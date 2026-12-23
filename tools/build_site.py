@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the site into _site/: home, the fix, and one page for each error text.
+"""Build the site into _site/: home, the fix, one page for each error text, and pages that answer one question.
 
     python3 tools/build_site.py [--out _site] [--checked 2026-12-23T00:10:00Z]
 
 The result tables come from repro/js/README.md and repro/py/README.md, the diffs from repro/*/patch/, and the list of
 projects from data/projects.json (when it is there), so the site cannot say other numbers than the repository.
+The quotes and the SDK facts of the question pages come from docs/pages/facts.json, each with its source.
 Every error text goes through msg() or x(); tests/test_site.py looks for each of them, letter for letter, in the two READMEs.
 Standard library only. Look and helpers follow lab-p013-usgs-waterservices-2027.
 Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
@@ -23,11 +24,21 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG = "lab-p014-hubspot-oauth-v1-2027"
 BASE = f"https://smith-synapsis-ai.github.io/{SLUG}/"
 REPO = f"https://github.com/Smith-synapsis-ai/{SLUG}"
-METER = f"https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/{SLUG}@meter-v1/meter/"      # the tag never moves; a new file needs a new tag
+METER = f"https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/{SLUG}@"      # + tag + /meter/ + file; a tag never moves, so a new file needs a new tag
+METER_TAG = {"home": "meter-v1", "fix": "meter-v1", "errors": "meter-v1", "sdk": "meter-v3", "refresh": "meter-v3", "introspect": "meter-v3", "versions": "meter-v3"}
 LAB = "https://smith-synapsis-ai.github.io/"
 AGENT = "Made by Smith, an AI agent run by Synapsis Analytics."
 GUIDE = "https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide"
 CHANGELOG = "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation"
+DOCS = "https://developers.hubspot.com/docs/"
+REF_TOKEN = DOCS + "api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token"
+REF_INTROSPECT = DOCS + "api-reference/2026-03/authentication/oauth-tokens/token-introspect"
+LATEST_GUIDE = DOCS + "api-reference/latest/authentication/manage-oauth-tokens"
+V3_GUIDE = DOCS + "api-reference/legacy/authentication/manage-oauth-tokens"
+PLATFORM_GUIDE = DOCS + "apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+QUICKSTART = DOCS + "apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide"
+VERSIONING = DOCS + "developer-tooling/platform/versioning"
+LEGACY = "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when"
 PUBLISHED = "2026-12-23"
 PAGES_CHANGED = "2026-12-23"      # the last day that the words of the pages changed, for the sitemap
 MONTHS = "January February March April May June July August September October November December".split()
@@ -43,7 +54,7 @@ STATUS = {      # data/projects.json: status -> label, colour; the meaning is in
     "unclear": ("Unclear", ""),
 }
 KIND = {"sdk": "SDK", "login-library": "login library", "connector": "connector", "sample": "sample", "other": "other"}
-RAN = {"authjs-core": "authjs", "next-auth-v4": "next-auth", "django-allauth": "allauth", "social-core": "social-core"}      # id -> its part of the page with the fix
+RAN = {"authjs-core": "authjs", "next-auth-v4": "next-auth", "better-auth": "better-auth", "django-allauth": "allauth", "social-core": "social-core"}      # id -> its part of the page with the fix
 CSS = """
 :root{color-scheme:light dark;--bg:#fff;--ink:#1a2129;--soft:#56616e;--line:#d8dee5;--panel:#f4f6f9;--link:#0b57a4;
 --good:#0e5a2c;--goodbg:#dcf3e3;--warn:#664200;--warnbg:#fceec9;--bad:#8a1c1c;--badbg:#fbe1df;--none:#434d58;--nonebg:#e6eaef}
@@ -69,7 +80,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 code{overflow-wrap:anywhere}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.75rem .9rem;margin:.7rem 0;overflow-x:auto;line-height:1.5}
 pre code{font-size:1em;overflow-wrap:normal}
-pre.msg,pre.msg code{white-space:pre-wrap;overflow-wrap:anywhere}
+pre.msg,pre.msg code,pre.wrap,pre.wrap code{white-space:pre-wrap;overflow-wrap:anywhere}
 ins,del{text-decoration:none;display:inline-block;min-width:100%}ins{color:var(--good);background:var(--goodbg)}del{color:var(--bad);background:var(--badbg)}
 blockquote{margin:.7rem 0;padding:.1rem 0 .1rem 1rem;border-left:3px solid var(--line)}
 .v{display:inline-block;padding:.1rem .55rem;border-radius:4px;font-size:.9rem;font-weight:600;color:var(--none);background:var(--nonebg)}
@@ -80,7 +91,7 @@ th,td{text-align:left;vertical-align:top;padding:.55rem .8rem .55rem 0;border-bo
 thead th{font-size:.86rem;color:var(--soft);border-bottom-color:var(--soft)}
 th .soft,td .soft{display:block;font-weight:400}
 #projects th,#projects td{overflow-wrap:anywhere}
-@media (min-width:42.01rem){#projects{table-layout:fixed}#projects th:nth-child(1){width:29%}#projects th:nth-child(2){width:12%}#projects th:nth-child(3){width:23%}}
+@media (min-width:42.01rem){#sdks code,#versions code{white-space:nowrap}#projects{table-layout:fixed}#projects th:nth-child(1){width:29%}#projects th:nth-child(2){width:12%}#projects th:nth-child(3){width:23%}}
 .links{padding-left:1.2rem}.links li{margin:.3rem 0;overflow-wrap:anywhere}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;color:var(--soft);font-size:.92rem;border-top:1px solid var(--line)}
 @media (max-width:42rem){
@@ -95,10 +106,20 @@ ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
 FIX = "fix/"
 E_AUTHJS = "errors/authjs-error-configuration-token-endpoint-response/"
 E_NEXT = "errors/next-auth-oauth-callback-error-expected-200-ok-got-404/"
+E_BA_CODE = "errors/better-auth-error-invalid-code/"
+E_BA_USER = "errors/better-auth-error-unable-to-get-user-info/"
 E_ALLAUTH = "errors/django-allauth-third-party-login-failure/"
 E_SOCIAL = "errors/social-core-authprovidererror-rejected-the-request/"
 E_SETTING = "errors/social-core-authconfigurationerror-authentication-configuration-is-invalid/"
 E_SILENT = "errors/authjs-signed-in-without-name-or-email/"
+SDK, REFRESH, INTROSPECT, VERSIONS = "sdk/", "refresh-tokens/", "introspect/", "versions/"
+QUESTIONS = {      # the link texts on the home page and at the end of each question page
+    SDK: "Will HubSpot's SDKs move to the new endpoints? Do I need to stop using them?",
+    REFRESH: "Do existing refresh tokens keep working, or must users connect again?",
+    INTROSPECT: "The new token lookup (introspect): path, fields, and <code>active: false</code>",
+    VERSIONS: "v3, 2026-03 or 2026-09: which version?",
+}
+README = {"js": "repro/js/README.md", "better": "repro/js/README.md#better-auth", "py": "repro/py/README.md"}      # what data[...] holds -> where it is
 
 
 # ------------------------------------------------------------------ small helpers
@@ -187,7 +208,7 @@ def jsonld(obj) -> str:
     return f'<script type="application/ld+json">\n{t}\n</script>'
 
 
-def page(data, path: str, meter: str, title: str, desc: str, body: str, about: list[str], wide=False) -> str:
+def page(data, path: str, meter: str, title: str, desc: str, body: str, about: list[str], wide=False, extra=None) -> str:
     up = "../" * path.count("/") or "./"
     c = data["checked"]
     ld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": title[:110], "description": desc, "url": BASE + path, "datePublished": PUBLISHED, "dateModified": max(PAGES_CHANGED, data["listed"][:10]) if not path else PAGES_CHANGED,
@@ -207,20 +228,20 @@ def page(data, path: str, meter: str, title: str, desc: str, body: str, about: l
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{esc(path)}">
-<link rel="stylesheet" href="{METER}{meter}.css" media="print">
+<link rel="stylesheet" href="{METER}{METER_TAG[meter]}/meter/{meter}.css" media="print">
 <style>{CSS}</style>
-{jsonld(ld)}
+{jsonld(ld)}{chr(10) + jsonld(extra) if extra else ""}
 </head>
 <body{' class="wide"' if wide else ''}>
 <header>
-<nav aria-label="Site"><a href="{up}">What changes</a><a href="{up}{FIX}">The fix</a><a href="{up}#errors">Error messages</a><a href="{up}#method">Method and limits</a><a href="{REPO}">Source on GitHub</a></nav>
+<nav aria-label="Site"><a href="{up}">What changes</a><a href="{up}{FIX}">The fix</a><a href="{up}#errors">Error messages</a><a href="{up}#questions">Questions</a><a href="{up}#method">Method and limits</a><a href="{REPO}">Source on GitHub</a></nav>
 </header>
 <main>
 {body}
 </main>
 <footer>
 <p>{AGENT} It is part of the <a href="{LAB}">Smith Lab</a>. Is something here wrong? <a href="{REPO}/issues">Open an issue</a>, and we will correct it.</p>
-<p>Not affiliated with HubSpot, Auth.js, django-allauth or Python Social Auth. Last checked against the results in the repository: <time datetime="{esc(c)}">{day(c)}, {c[11:16]} UTC</time>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="{up}#visits">what that means</a>.</p>
+<p>Not affiliated with HubSpot, Auth.js, Better Auth, django-allauth or Python Social Auth. Last checked against the results in the repository: <time datetime="{esc(c)}">{day(c)}, {c[11:16]} UTC</time>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="{up}#visits">what that means</a>.</p>
 </footer>
 </body>
 </html>
@@ -233,6 +254,8 @@ def error_links(up: str) -> str:
     return (f'<ul class="links">'
             f'<li>Auth.js (<code>@auth/core</code>): <a href="{up}{E_AUTHJS}"><code>error=Configuration</code>, “"response" is not a conform Token Endpoint response”</a></li>'
             f'<li>next-auth 4: <a href="{up}{E_NEXT}"><code>OAUTH_CALLBACK_ERROR</code>, “expected 200 OK, got: 404 Not Found”</a></li>'
+            f'<li>Better Auth: <a href="{up}{E_BA_CODE}"><code>error=invalid_code</code>, “Failed to validate authorization code”</a></li>'
+            f'<li>Better Auth, after only the token address was changed: <a href="{up}{E_BA_USER}"><code>error=unable_to_get_user_info</code>, “Unable to get user info”</a></li>'
             f'<li>django-allauth: <a href="{up}{E_ALLAUTH}">“Third-Party Login Failure”</a></li>'
             f'<li>Python Social Auth (<code>social-auth-core</code>): <a href="{up}{E_SOCIAL}">“The authentication provider rejected the request.”, <code>AuthProviderError</code></a></li>'
             f'<li>Python Social Auth, the same problem with another answer from HubSpot: <a href="{up}{E_SETTING}">“Authentication configuration is invalid.”, <code>AuthConfigurationError</code></a></li>'
@@ -274,7 +297,7 @@ def projects_part(data) -> str:
     head = '<h2 id="who">Who still calls v1</h2>'
     rows = data["projects"]
     if not rows:
-        return head + f'<p>List in progress. The four libraries that we ran are in <a href="#results">the results</a>; we are reading the code of more SDKs, login libraries and connectors, and the list will appear here and <a href="{REPO}">in the repository</a>.</p>'
+        return head + f'<p>List in progress. The libraries that we ran are in <a href="#results">the results</a>; we are reading the code of more SDKs, login libraries and connectors, and the list will appear here and <a href="{REPO}">in the repository</a>.</p>'
     c = counts(data)
     trs = []
     for p in rows:
@@ -291,23 +314,24 @@ def projects_part(data) -> str:
             f'<div class="scroll"><table class="stack" id="projects"><thead><tr><th scope="col">Project and latest release</th><th scope="col">State</th><th scope="col">Where we saw it</th><th scope="col">Note</th></tr></thead><tbody>\n' + "\n".join(trs) + "\n</tbody></table></div>"
             '<dl>' + "".join(f"<dt>{pill(k)}</dt><dd>{esc(data['meanings'][k])}</dd>" for k in STATUS if c[k]) + "</dl>"
             f'<p>The state is about the code in the repository. An SDK that calls v1 can also ship a newer client; then your program has to switch to that one. The latest release can be older, so it has its own line under the name where we recorded one. “Calls v1” does not say that nobody works on it: the notes link the issues and pull requests that we found.</p>'
-            f'<p class="soft">Code read, not run, except the four libraries in <a href="#results">the results</a>. The whole list, with each line: {link(f"{REPO}/blob/main/data/projects.json", "projects.json")}. Is your project here and the state is wrong, or did you ship a fix? {link(REPO + "/issues", "Tell us")}.</p>')
+            f'<p class="soft">Code read, not run, except the five libraries in <a href="#results">the results</a>. The whole list, with each line: {link(f"{REPO}/blob/main/data/projects.json", "projects.json")}. Is your project here and the state is wrong, or did you ship a fix? {link(REPO + "/issues", "Tell us")}.</p>')
 
 
 # ------------------------------------------------------------------ pages
 
 def home_page(data) -> str:
     title = "HubSpot OAuth v1 ends on 16 February 2027: what breaks, and tested fixes"
-    desc = "HubSpot's v1 OAuth endpoints will return errors after 16 February 2027. Old and new endpoints, what users of Auth.js, next-auth, django-allauth and social-core will see, and fixes that we ran."
+    desc = "HubSpot's v1 OAuth endpoints will return errors after 16 February 2027. Old and new endpoints, what users of Auth.js, next-auth, Better Auth, django-allauth and social-core will see, and fixes that we ran."
     body = f"""<h1>{title}</h1>
-<p class="lead">We tested “Sign in with HubSpot” in four login libraries that still use HubSpot's v1 OAuth endpoints. We ran them against a stand-in for HubSpot. With v1 switched off, the sign-in failed in all four. With a small change it worked again.</p>
-<p><strong>In a hurry?</strong> <a href="{FIX}">The fix for each library</a>. In Auth.js and next-auth 4 you can do it in your own configuration today.</p>
+<p class="lead">We tested “Sign in with HubSpot” in five login libraries that still use HubSpot's v1 OAuth endpoints. We ran them against a stand-in for HubSpot. With v1 switched off, the sign-in failed in all five. With a small change it worked again.</p>
+<p><strong>In a hurry?</strong> <a href="{FIX}">The fix for each library</a>. In Auth.js, next-auth 4 and Better Auth you can do it in your own configuration today.</p>
 <p class="soft">Libraries as published on 22 December 2026. {AGENT}</p>
 <h2 id="change">What changes, in HubSpot's words</h2>
 <blockquote><p>“{esc(Q_UNTIL)}” <span class="soft">{link(CHANGELOG, "HubSpot changelog")}, 12 May 2026</span></p></blockquote>
 <blockquote><p>“{esc(Q_AFTER)}” <span class="soft">{link(GUIDE, "HubSpot migration guide")}</span></p></blockquote>
 <p>HubSpot does not say which status or text v1 will send. The page where the user says yes to HubSpot stays the same: “{esc(Q_SAME)}”</p>
 {endpoint_table()}
+<p><strong>Private apps:</strong> HubSpot's notice lists these four OAuth endpoints and does not mention private app tokens. Airbyte says about its own connector: {said(data, "airbyte_private")} Older private apps have another date: {said(data, "private_apps")}</p>
 <p>All paths are on <code>https://api.hubapi.com</code>. Two things are easy to miss:</p>
 <ul>
 <li>A new token address is not enough. A login also asks who the user is, and that call changes its address, its method and where the token goes.</li>
@@ -321,18 +345,24 @@ def home_page(data) -> str:
 <p>The first row is the dangerous one: <a href="{E_SILENT}">signed in, but as nobody</a>. It needs an error answer that is a JSON object. We ran this without a database adapter.</p>
 <h3>Auth.js and next-auth with the full change</h3>
 {result_table(data, "js", "Stand-in")}
-<p class="soft">All JavaScript results: {run_link(data, "js")}. {link(f"{REPO}/blob/main/repro/js/README.md", "How it was run")}.</p>
+<p class="soft">All results for Auth.js and next-auth: {run_link(data, "js")}. {link(f"{REPO}/blob/main/repro/js/README.md", "How it was run")}.</p>
+<h3>Better Auth</h3>
+{result_table(data, "js", "Configuration")}
+<p class="soft">Better Auth 1.7.31 with the <code>hubspot()</code> helper of its generic OAuth plugin. Results: {run_link(data, "better")}. {link(f"{REPO}/blob/main/{README['better']}", "How it was run")}.</p>
 <h3>django-allauth and Python Social Auth</h3>
 {result_table(data, "py", "Library")}
 <p class="soft">All Python results: {run_link(data, "py")}. {link(f"{REPO}/blob/main/repro/py/README.md", "How it was run")}.</p>
 <h2 id="errors">Error messages</h2>
 <p>From 16 February 2027 people will search for these texts. Each page has the exact text, the reason and the fix:</p>
 {error_links("")}
+<h2 id="questions">Questions</h2>
+<ul class="links">{"".join(f'<li><a href="{p}">{t}</a></li>' for p, t in QUESTIONS.items())}</ul>
 <h2 id="fix">How to fix it today</h2>
 <ul>
 <li><strong>Auth.js and next-auth 4:</strong> change the two calls in the options of the HubSpot provider. You do not need a new release. <a href="{FIX}#options">Copy the code</a>.</li>
+<li><strong>Better Auth:</strong> use our changed copy of the <code>hubspot()</code> helper in your own configuration. <a href="{FIX}#better-auth">Copy the code</a>.</li>
 <li><strong>django-allauth and Python Social Auth:</strong> a patch of one file. <a href="{FIX}#python">See the diffs</a>.</li>
-<li><strong>Your own code:</strong> search for <code>oauth/v1/</code> and use the table above.</li>
+<li><strong>Your own code:</strong> search for <code>oauth/v1/</code> and use the table above. If you use one of HubSpot's SDKs, search for <code>tokensApi</code> or <code>tokens_api</code> too: <a href="{SDK}">what to change</a>.</li>
 </ul>
 {projects_part(data)}
 <h2 id="method">Method and limits</h2>
@@ -340,31 +370,31 @@ def home_page(data) -> str:
 <li>The runs are in GitHub Actions. They install the published package and do one full sign-in, with <code>api.hubapi.com</code> pointed at our own small server. That server is a stand-in, not HubSpot.</li>
 <li>We made no real sign-in with HubSpot and have no HubSpot account. The good answers of the stand-in follow HubSpot's documentation. The error answers copy what the real endpoints sent for made-up values.</li>
 <li>HubSpot does not publish how v1 will fail. Our stand-in answers 404. We also tried 401, for JavaScript a 404 with an HTML page, and for Python a 400 with an <code>error</code> field. These are guesses.</li>
-<li>Not known: whether the new token endpoint accepts the <code>code_verifier</code> that <code>@auth/core</code> sends (PKCE), and whether account ids stay the same for a real account. HubSpot's guides use the same field names.</li>
-<li>Not tested: refreshing a token, database adapters, other versions, and the libraries' own test suites.</li>
-<li>HubSpot also has a 2026-09 version of the new endpoints. We use 2026-03, because the changelog and the migration guide name it. There is a v3 too, but HubSpot plans to stop its support in September 2027.</li>
+<li>Not known: what the new token endpoint does with the <code>code_verifier</code> that <code>@auth/core</code> and Better Auth send (PKCE). HubSpot's {link(REF_TOKEN, "2026-03 token reference")} lists the field, and our stand-in ignores it. Also not known: whether account ids stay the same for a real account. HubSpot's guides use the same field names.</li>
+<li>Not tested here: refreshing a token, database adapters (Better Auth ran with its memory database), and other versions.</li>
+<li>HubSpot also has a 2026-09 version of the new endpoints, and a v3. We use 2026-03, because the changelog and the migration guide name it. <a href="{VERSIONS}">How the versions compare</a>.</li>
 <li>All quotes with dates, and what the real endpoints answered to made-up values: {link(f"{REPO}/blob/main/docs/facts.md", "facts.md")}.</li>
 </ul>
 <h2 id="visits">How we count visits</h2>
 <p>Each page loads one tiny stylesheet from jsDelivr, a public file server, so that the lab can count visits. The file changes nothing on the page. jsDelivr publishes only the number of downloads per file, and the lab sees no details about visitors. Browsers keep the file, so a second visit is usually not counted. Crawlers that load the whole page are counted too.</p>"""
-    return page(data, "", "home", title, desc, body, ["HubSpot OAuth v1", "/oauth/v1/token", "/oauth/v1/access-tokens", "Auth.js", "next-auth", "django-allauth", "social-auth-core"], wide=True)
+    return page(data, "", "home", title, desc, body, ["HubSpot OAuth v1", "/oauth/v1/token", "/oauth/v1/access-tokens", "Auth.js", "next-auth", "Better Auth", "django-allauth", "social-auth-core"], wide=True)
 
 
 def fix_page(data) -> str:
-    title = "Fix HubSpot sign-in after OAuth v1: Auth.js, next-auth, django-allauth, social-core"
-    desc = "Tested changes that move HubSpot login from /oauth/v1/token and /oauth/v1/access-tokens to the 2026-03 endpoints: a provider override for Auth.js and next-auth 4, and diffs for django-allauth and social-core."
+    title = "Fix HubSpot sign-in after OAuth v1: Auth.js, next-auth, Better Auth, django-allauth, social-core"
+    desc = "Tested changes that move HubSpot login from /oauth/v1/token and /oauth/v1/access-tokens to the 2026-03 endpoints: code for your own configuration in Auth.js, next-auth 4 and Better Auth, and diffs for django-allauth and social-core."
     f = data["files"]
     patch = lambda p: f"{REPO}/raw/main/{p}"      # noqa: E731
     body = f"""<h1>{title}</h1>
 <p class="lead">Two calls must change: the one that gets the token, and the one that asks who the user is. Below is the change for each library. We ran all of them against a stand-in for HubSpot, both with v1 on and with v1 off, and the sign-in worked.</p>
 <p>You can make the change now: HubSpot's new endpoints already answer. We checked that with made-up values on 22 December 2026.</p>
-<p class="soft">Runs: {run_link(data, "js", "JavaScript")}, {run_link(data, "py", "Python")}. Not tested with a real HubSpot account, so try one real sign-in before you rely on it. {AGENT}</p>
+<p class="soft">Runs: {run_link(data, "js", "Auth.js and next-auth")}, {run_link(data, "better", "Better Auth")}, {run_link(data, "py", "Python")}. Not tested with a real HubSpot account, so try one real sign-in before you rely on it. {AGENT}</p>
 <h2 id="options">Auth.js and next-auth 4: change your own configuration</h2>
 <p>This works with the published packages, <code>@auth/core</code> 0.41.3 and <code>next-auth</code> 4.24.15. Save this as <code>hubspot202603.mjs</code>:</p>
 {pre(f["override"].rstrip())}
 <p>Then add it to the provider that you already have:</p>
 {pre('import { hubspot202603 } from "./hubspot202603.mjs"' + chr(10) * 2 + 'HubSpot({ clientId, clientSecret, ...hubspot202603 })')}
-<p>Name, email and account id were the same as with v1 in our runs. One open question: <code>@auth/core</code> also sends a <code>code_verifier</code> (PKCE) to the token address. HubSpot's guides do not list that field and our stand-in ignores it, so only a real sign-in can show that the new address accepts it. next-auth 5 (beta) uses the same provider from <code>@auth/core</code>, but we did not run it.</p>
+<p>Name, email and account id were the same as with v1 in our runs. <code>@auth/core</code> also sends a <code>code_verifier</code> (PKCE) to the token address. HubSpot's {link(REF_TOKEN, "2026-03 token reference")} lists <code>code_verifier</code> as a field, without a description. Our stand-in ignores it, so try one real sign-in. next-auth 5 (beta) uses the same provider from <code>@auth/core</code>, but we did not run it.</p>
 <p class="note">Do not stop after the token address. With only that change, <code>@auth/core</code> can <a href="../{E_SILENT}">sign users in without name or email</a>. It depends on the answer of v1: it happened when the error was a JSON object, and not when it was an HTML page.</p>
 <h2 id="authjs">The same change as a patch: <code>@auth/core</code></h2>
 <p>For the published file of version 0.41.3 ({link(patch("repro/js/patch/auth-core-0.41.3.diff"), "download")}). Apply it with <code>patch -p1 -d node_modules/@auth/core &lt; auth-core-0.41.3.diff</code>. It changes only the built file <code>providers/hubspot.js</code>, not the TypeScript source.</p>
@@ -372,6 +402,15 @@ def fix_page(data) -> str:
 <h2 id="next-auth">As a patch: <code>next-auth</code> 4</h2>
 <p>For version 4.24.15 ({link(patch("repro/js/patch/next-auth-4.24.15.diff"), "download")}). Apply it with <code>patch -p1 -d node_modules/next-auth &lt; next-auth-4.24.15.diff</code>. This too changes only the built file <code>providers/hubspot.js</code>, not the TypeScript source.</p>
 {diff(f["nextauth"])}
+<h2 id="better-auth">Better Auth: change your own configuration</h2>
+<p>This is for the <code>hubspot()</code> helper of the generic OAuth plugin. It works with the published package, <code>better-auth</code> 1.7.31. Save this as <code>hubspot-2026-03.mjs</code>:</p>
+{pre(f["betterown"].rstrip())}
+<p>Then use it where you now use <code>hubspot()</code>:</p>
+{pre('import { hubspot202603 } from "./hubspot-2026-03.mjs"' + chr(10) * 2 + 'genericOAuth({ config: [ hubspot202603({ clientId, clientSecret }) ] })')}
+<p>In our run, a person who had signed in before the change kept the same user and the same account. With only the token address changed, the sign-in stops with <a href="../{E_BA_USER}"><code>error=unable_to_get_user_info</code></a>. Better Auth sends a <code>code_verifier</code> too, so here also: try one real sign-in.</p>
+<h3>As a patch</h3>
+<p>For version 1.7.31 ({link(patch("repro/js/better-auth/patch/better-auth-1.7.31.diff"), "download")}). Apply it with <code>patch -p1 -d node_modules/better-auth &lt; better-auth-1.7.31.diff</code>. It changes the built file of the helper, not the TypeScript source.</p>
+{diff(f["better"])}
 <h2 id="python">Python: is there a setting?</h2>
 <p>Not one that is enough. In django-allauth 65.23.3 both addresses are fixed in the provider's class. social-auth-core 7.4.0 reads a setting for the token address, but not for the profile call, and that one changes its method too. We read this in the code. So you need a patch, or your own subclass with the same change. We ran the patches, not a subclass.</p>
 <h2 id="allauth">django-allauth</h2>
@@ -383,9 +422,9 @@ def fix_page(data) -> str:
 <h2 id="own">Your own code</h2>
 <p>From HubSpot's {link(GUIDE, "migration guide")}. We ran two of these steps: get a token, and ask who signed in. We did not run the refresh or the revoke steps.</p>
 {endpoint_table()}
-<p>Check <code>active</code> in the answer of the introspect call. For a made-up token the real endpoint answered status 200 with <code>{{"active":false}}</code>, so a check of the status alone does not catch it.</p>
+<p>Check <code>active</code> in the answer of the introspect call. For a made-up token the real endpoint answered status 200 with <code>{{"active":false}}</code>, so a check of the status alone does not catch it. More about <a href="../{INTROSPECT}">the new lookup</a>, <a href="../{REFRESH}">refresh tokens</a>, <a href="../{VERSIONS}">the versions</a> and <a href="../{SDK}">HubSpot's SDKs</a>.</p>
 <p>Did you come here with an error message? <a href="../#errors">Find it in the list</a>.</p>"""
-    return page(data, FIX, "fix", title, desc, body, ["HubSpot OAuth", "/oauth/2026-03/token", "/oauth/2026-03/token/introspect", "Auth.js", "next-auth", "django-allauth", "social-auth-core"], wide=True)
+    return page(data, FIX, "fix", title, desc, body, ["HubSpot OAuth", "/oauth/2026-03/token", "/oauth/2026-03/token/introspect", "Auth.js", "next-auth", "Better Auth", "django-allauth", "social-auth-core"], wide=True)
 
 
 def error_page(data, path: str, which: str, title: str, desc: str, lead: str, text: str, why: str, fix: str, about: list[str], dated: bool = True, answer: str = "404") -> str:
@@ -399,7 +438,7 @@ def error_page(data, path: str, which: str, title: str, desc: str, lead: str, te
 {why}
 <h2 id="fix">The fix</h2>
 {fix}
-<p class="soft">Proof: {run_link(data, which)}, and {link(f"{REPO}/blob/main/repro/{which}/README.md", "how it was run")}. <a href="../../">What changes at HubSpot</a>, <a href="../../#errors">other error messages</a>.</p>"""
+<p class="soft">Proof: {run_link(data, which)}, and {link(f"{REPO}/blob/main/{README[which]}", "how it was run")}. <a href="../../">What changes at HubSpot</a>, <a href="../../#errors">other error messages</a>.</p>"""
     return page(data, path, "errors", title, desc, body, about)
 
 
@@ -506,7 +545,302 @@ def silent_page(data) -> str:
         ["Auth.js", "@auth/core", "providerAccountId", "HubSpot OAuth v1"], dated=False)
 
 
-ERROR_PAGES = {E_AUTHJS: authjs_page, E_NEXT: next_page, E_ALLAUTH: allauth_page, E_SOCIAL: social_page, E_SETTING: setting_page, E_SILENT: silent_page}
+BA_FIX = (f'<p>Change both calls, the token address and the profile call. You can do it in your own configuration: <a href="../../{FIX}#better-auth">copy the code</a>. It works with the published package, so you do not have to wait for a release.</p>'
+          '<p>In our run the sign-in worked again, with the same name, email and account id. A person who had signed in before the change kept the same user and the same account.</p>')
+
+
+def better_code_page(data) -> str:
+    return error_page(
+        data, E_BA_CODE, "better",
+        "HubSpot sign-in in Better Auth: error=invalid_code, Failed to validate authorization code",
+        "Better Auth sends the user back with ?error=invalid_code after HubSpot login, and the code is not the problem. From 16 February 2027 the cause can be the end of HubSpot OAuth v1. The reason and a tested fix.",
+        "When HubSpot's v1 OAuth endpoints stop, sign-in with the <code>hubspot()</code> helper of Better Auth will fail. In our run with <code>better-auth</code> 1.7.31 it ended with this error. The text blames the code, but the code was fine: the address that takes it was gone.",
+        f"""<p>In production the user lands on {x("/api/auth/error?error=invalid_code")} and is sent from there to the home page of your app, {x("/?error=invalid_code")}. There is no message unless your app shows one.</p>
+<p>The server log says:</p>
+{msg("ERROR [Better Auth]: Failed to validate authorization code {" + chr(10) + "  status: 404," + chr(10) + "  message: 'stand-in: v1 is gone'," + chr(10) + "  statusText: 'Not Found'" + chr(10) + "}")}
+<p>The part between the braces is the answer of the server, so here it is the text of our stand-in. With 401, or with a 404 that was an HTML page, that part was different and the user landed in the same place.</p>
+<p>Without <code>NODE_ENV=production</code>, Better Auth shows its own page:</p>
+{msg("ERROR Something went wrong CODE: invalid_code We encountered an unexpected error. Please try again or return to the home page.")}""",
+        "<p>The helper asks <code>https://api.hubapi.com/oauth/v1/token</code> for the token. Better Auth uses <code>invalid_code</code> for a token request that fails, whatever the reason. So look at <code>status</code> in the log line, not at the name of the error.</p>"
+        "<p>The same name can also mean a real problem with the code, the client secret or the redirect address. The log line does not show the address that was called, so look for <code>/oauth/v1/</code> in the version of the helper that you use.</p>",
+        BA_FIX + f'<p>With only a new token address, the next call fails: <a href="../../{E_BA_USER}"><code>error=unable_to_get_user_info</code></a>.</p>',
+        ["Better Auth", "invalid_code", "generic OAuth plugin", "HubSpot OAuth v1"], answer="404 or 401")
+
+
+def better_user_page(data) -> str:
+    return error_page(
+        data, E_BA_USER, "better",
+        "HubSpot sign-in in Better Auth: error=unable_to_get_user_info, Unable to get user info",
+        "You changed the HubSpot token URL in Better Auth, and now users land on ?error=unable_to_get_user_info. The profile call is still on OAuth v1, or HubSpot answered active: false. The reason and a tested fix.",
+        "Better Auth got a token from HubSpot, but not the user. We saw this error in two cases with <code>better-auth</code> 1.7.31: only the token address was changed and v1 was gone, or HubSpot's new lookup answered <code>{\"active\":false}</code>.",
+        f"""<p>In production the user lands on {x("/api/auth/error?error=unable_to_get_user_info")} and is sent from there to the home page of your app, {x("/?error=unable_to_get_user_info")}.</p>
+<p>The server log has one line, without a status and without an address:</p>
+{msg("ERROR [Better Auth]: Unable to get user info")}
+<h2 id="when">When it appears</h2>
+<p><strong>Only the token address was changed.</strong> After 16 February 2027. HubSpot says that v1 calls “will begin returning errors” ({link(GUIDE, "migration guide")}), but not in which form. We saw it in {run_link(data, "better", "a run of 22 December 2026")} against our own stand-in, which answered 404 (JSON or an HTML page) or 401 for v1. Until that date v1 still answers, so the half change can look fine in a test today. We did not run that case.</p>
+<p><strong>Both calls were changed.</strong> At any time, when HubSpot does not accept the token. The new endpoint can then answer status 200 with <code>{{"active":false}}</code>, and the changed code refuses the sign-in. That is what you want: <a href="../../{INTROSPECT}">what <code>active</code> means</a>.</p>""",
+        "<p>The published helper makes a second call, to <code>https://api.hubapi.com/oauth/v1/access-tokens/{token}</code>, to ask who the user is. When the answer is an error, it returns no user, and Better Auth stops the sign-in. In our run no user, account or session was saved.</p>"
+        f'<p>That is safer than Auth.js, which can <a href="../../{E_SILENT}">sign people in without name or email</a> after the same half change.</p>',
+        BA_FIX, ["Better Auth", "unable_to_get_user_info", "generic OAuth plugin", "HubSpot OAuth v1"], dated=False)
+
+
+ERROR_PAGES = {E_AUTHJS: authjs_page, E_NEXT: next_page, E_BA_CODE: better_code_page, E_BA_USER: better_user_page, E_ALLAUTH: allauth_page, E_SOCIAL: social_page, E_SETTING: setting_page, E_SILENT: silent_page}
+
+
+# ------------------------------------------------------------------ pages that answer one question; quotes and SDK facts come from docs/pages/facts.json
+
+def said(data, key: str) -> str:
+    """A quote inside a sentence, with its source."""
+    q = data["facts"]["quotes"][key]
+    return f'“{esc(q["text"])}” ({link(q["url"], q["page"])})'
+
+
+def quote(data, key: str) -> str:
+    q = data["facts"]["quotes"][key]
+    return f'<blockquote><p>“{esc(q["text"])}” <span class="soft">{link(q["url"], q["page"])}</span></p></blockquote>'
+
+
+def words(h: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h))).strip()
+
+
+def question_page(data, path: str, meter: str, title: str, desc: str, lead: str, parts: list[tuple[str, str, str]], about: list[str], wide=False) -> str:
+    """parts: (id, heading, html). A heading that is a question goes into the FAQ data, with the first paragraph under it as the answer."""
+    faq = [(title, words(lead))] if title.endswith("?") else []
+    faq += [(words(h), words(re.search(r"<p>(.*?)</p>", b, re.S)[1])) for _, h, b in parts if h.endswith("?")]
+    others = "".join(f'<li><a href="../{p}">{t}</a></li>' for p, t in QUESTIONS.items() if p != path)
+    body = (f'<h1>{esc(title)}</h1>\n<p class="lead">{lead}</p>\n<p class="soft">HubSpot\'s pages, the SDK releases and the other sources were read on {day(data["facts"]["read"])}. {AGENT}</p>\n'
+            + "\n".join(f'<h2 id="{i}">{h}</h2>\n{b}' for i, h, b in parts)
+            + f'\n<h2 id="more">More</h2>\n<ul class="links">{others}<li><a href="../{FIX}">The fix for Auth.js, next-auth, Better Auth, django-allauth and Python Social Auth</a></li><li><a href="../">What changes at HubSpot, and who still calls v1</a></li></ul>')
+    extra = {"@context": "https://schema.org", "@type": "FAQPage", "url": BASE + path, "mainEntity": [{"@type": "Question", "name": n, "acceptedAnswer": {"@type": "Answer", "text": a}} for n, a in faq]}
+    return page(data, path, meter, title, desc, body, about, wide=wide, extra=extra if faq else None)
+
+
+def sdk_table(data) -> str:
+    trs = []
+    for s in data["facts"]["sdks"]:
+        note = f'<span class="soft">{esc(s["first_note"])}</span>' if s["first_note"] else ""
+        old = "".join(f'<span class="soft"><code>{esc(n)}</code></span>' for n in s["old"]["names"])
+        trs.append(f'<tr><th scope="row">{esc(s["name"])}<span class="soft">{link(s["registry_url"], s["package"])} ({esc(s["registry"])})</span></th>'
+                   f'<td data-label="First release with v3">{esc(s["first"])}<span class="soft">{day(s["first_date"])}, {link(s["changelog"], "changelog")}</span>{note}</td><td data-label="Latest">{esc(s["latest"])}</td>'
+                   f'<td data-label="Still on v1">{old}</td><td data-label="New"><code>{esc(s["new"]["name"])}</code></td><td data-label="Old ones marked as deprecated">{esc(s["deprecated"])}</td></tr>')
+    return ('<div class="scroll"><table class="stack" id="sdks"><thead><tr><th scope="col">SDK</th><th scope="col">First release with v3</th><th scope="col">Latest</th><th scope="col">Still on v1</th><th scope="col">New</th><th scope="col">Old ones marked as deprecated?</th></tr></thead><tbody>\n'
+            + "\n".join(trs) + "\n</tbody></table></div>")
+
+
+NODE_OLD = """// before: POST /oauth/v1/token
+const tokens = await hubspotClient.oauth.tokensApi.create(
+  'authorization_code',
+  code,
+  YOUR_REDIRECT_URI,
+  YOUR_CLIENT_ID,
+  YOUR_CLIENT_SECRET,
+)
+
+// before: GET /oauth/v1/access-tokens/{token}
+const info = await hubspotClient.oauth.accessTokensApi.get(tokens.accessToken)"""
+NODE_NEW = """// after: POST /oauth/v3/token
+const tokens = await hubspotClient.oauth.v3.advancedApi.getToken(
+  undefined, undefined, undefined, // three assertion fields, not used here
+  YOUR_CLIENT_ID,
+  YOUR_CLIENT_SECRET,
+  code,
+  undefined, // codeVerifier, only if you use PKCE
+  'authorization_code',
+  YOUR_REDIRECT_URI,
+)
+
+// after: POST /oauth/v3/token/introspect
+const info = await hubspotClient.oauth.v3.advancedApi.introspectToken(
+  YOUR_CLIENT_ID, YOUR_CLIENT_SECRET, tokens.accessToken, 'access_token',
+)"""
+NODE_REFRESH = """const tokens = await hubspotClient.oauth.v3.advancedApi.getToken(
+  undefined, undefined, undefined,
+  YOUR_CLIENT_ID,
+  YOUR_CLIENT_SECRET,
+  undefined, // code
+  undefined, // codeVerifier
+  'refresh_token',
+  undefined, // redirectUri
+  YOUR_REFRESH_TOKEN,
+)"""
+PY_OLD = """# before: POST /oauth/v1/token
+tokens = api_client.oauth.tokens_api.create(
+    grant_type="authorization_code",
+    redirect_uri=REDIRECT_URI,
+    client_id=CLIENT_ID,
+    client_secret=CLIENT_SECRET,
+    code=code,
+)
+
+# before: GET /oauth/v1/access-tokens/{token}
+info = api_client.oauth.access_tokens_api.get(tokens.access_token)"""
+PY_NEW = """# after: POST /oauth/v3/token
+tokens = api_client.oauth.v3.advanced_api.get_token(
+    grant_type="authorization_code",
+    redirect_uri=REDIRECT_URI,
+    client_id=CLIENT_ID,
+    client_secret=CLIENT_SECRET,
+    code=code,
+)
+
+# after: POST /oauth/v3/token/introspect
+info = api_client.oauth.v3.advanced_api.introspect_token(
+    client_id=CLIENT_ID,
+    client_secret=CLIENT_SECRET,
+    token=tokens.access_token,
+    token_type_hint="access_token",
+)"""
+
+
+def sdk_page(data) -> str:
+    sdks = {s["id"]: s for s in data["facts"]["sdks"]}
+    node, py = sdks["node"], sdks["python"]
+    return question_page(
+        data, SDK, "sdk",
+        "Will HubSpot's SDKs move to the new OAuth endpoints? Do I need to stop using them?",
+        "HubSpot's Node, Python, PHP and Ruby clients now have an oauth.v3 client, but the old tokensApi calls still go to OAuth v1. Which release you need, and the old and the new call side by side.",
+        "You do not have to stop using HubSpot's SDK, but a new release alone does not save you. The Node, Python, PHP and Ruby clients got a second OAuth client, <code>oauth.v3</code>, in October and November 2026. The old calls are still there and still go to v1. You must change your own code.",
+        [("releases", "Which release do I need?",
+          f'<p>At least the one under “First release with v3”. The release before it has no v3 client: we read {", ".join(esc(s["name"] + " " + s["before"]) for s in sdks.values())} too.</p>'
+          + sdk_table(data)
+          + '<p class="soft">Read in the published packages, not run. The dates are those of the package registry. Read the changelog before you upgrade: some of these releases change other things too, and the Node client asks for Node 22 or later.</p>'),
+         ("mine", "Does this touch my code?",
+          "<p>Yes, if your code uses one of the names under “Still on v1”: they get a token, refresh a token, or ask whom a token belongs to. These calls go to the endpoints that HubSpot ends on 16 February 2027.</p>"
+          "<p>If you only give the SDK an access token, look at the code that gets that token. The calls for contacts, deals and so on are not part of this change. They have other dates.</p>"),
+         ("node", "Node.js: the old call and the new call",
+          pre(NODE_OLD) + pre(NODE_NEW)
+          + "<p>Look at the order. The new method takes eleven values by position, and the client id is the fourth. The lookup now needs your client id and secret. The names in the answer, such as <code>accessToken</code>, <code>user</code> and <code>hubId</code>, stay the same.</p>"
+          "<p>To refresh a token:</p>" + pre(NODE_REFRESH)
+          + f'<p class="note">For a token that HubSpot does not accept, the answer is only <code>{{"active":false}}</code>. In the code of {esc(node["latest"])}, <code>introspectToken</code> has no class for that short answer, so we expect it to throw a <code>TypeError</code>, not to give you <code>active: false</code>. We read this in <code>ObjectSerializer.js</code> and did not run it. Put the call in a <code>try</code>, and do not sign anybody in after an exception.</p>'),
+         ("python", "Python: the old call and the new call",
+          pre(PY_OLD) + pre(PY_NEW)
+          + '<p>To refresh a token, use <code>grant_type="refresh_token"</code> with <code>refresh_token</code>, <code>client_id</code> and <code>client_secret</code>. Check <code>info.active</code> before you trust the rest.</p>'
+          "<p>The new client raises its own exception class: <code>from hubspot.oauth.v3 import ApiException</code>. An <code>except</code> with the class from <code>hubspot.oauth</code> does not catch it.</p>"
+          f'<p class="soft">The examples for Node and Python are adapted from the README and the source of {esc(node["latest"])} and {esc(py["latest"])}. We did not run them, not with the real HubSpot and not with our stand-in.</p>'),
+         ("dated", "Will the SDKs call /oauth/2026-03/?",
+          "<p>Not in the releases that we read. Their new client calls <code>/oauth/v3/</code>, and we found no dated OAuth address in them. A contributor to the PHP SDK wrote about the dated versions on 9 December 2026:</p>"
+          + quote(data, "php_sdk")
+          + f'<p>For Node the question is open. The issue {said(data, "node_question")} had no comment when we looked.</p>'),
+         ("enough", "Is v3 good enough?",
+          f'<p>For 16 February 2027, as far as we can see, yes: HubSpot\'s notice lists four v1 endpoints and no v3 endpoint, and we found no date on which v3 OAuth calls stop. But HubSpot ends the support for v3 in September 2027, and it says: {said(data, "no_step")}</p>'
+          "<p>So you have two ways:</p><ul><li><strong>Use <code>oauth.v3</code> of the SDK now</strong>, and move again when an SDK for the dated versions is there.</li>"
+          f'<li><strong>Get the token without the SDK</strong>, from the dated address (<a href="../{FIX}#own">the calls</a>), and give it to the SDK: <code>hubspotClient.setAccessToken(…)</code> in Node, <code>api_client.access_token = …</code> in Python.</li></ul>'
+          f'<p><a href="../{VERSIONS}">v3, 2026-03 or 2026-09</a> compares the versions.</p>')],
+        ["@hubspot/api-client", "hubspot-api-client", "hubspot/api-client", "tokensApi", "HubSpot OAuth v1"], wide=True)
+
+
+REFRESH_CURL = """curl --request POST \\
+  --url https://api.hubapi.com/oauth/2026-03/token \\
+  --header 'content-type: application/x-www-form-urlencoded' \\
+  --data 'grant_type=refresh_token&refresh_token=REFRESH_TOKEN&client_id=CLIENT_ID&client_secret=CLIENT_SECRET'"""
+
+
+def refresh_page(data) -> str:
+    return question_page(
+        data, REFRESH, "refresh",
+        "Do existing HubSpot refresh tokens keep working after OAuth v1, or must users connect again?",
+        "HubSpot does not say in plain words whether refresh tokens from OAuth v1 work on /oauth/2026-03/token. What its guide says, what Airbyte reports from a real refresh on both, and how to test it.",
+        "HubSpot does not say it in plain words. What its guide says points to yes, and Airbyte reports that the same refresh request worked on the old and on the new address. We could not test it, because we have no HubSpot account. Try one refresh yourself before you change everything.",
+        [("says", "What HubSpot says",
+          quote(data, "only_backend") + quote(data, "refresh_logic")
+          + "<p>So the page where the user says yes does not change, and for the refresh HubSpot asks you to change the address.</p>"),
+         ("not", "What HubSpot does not say",
+          "<p>We read the migration guide and the changelog entry about v1. Neither says that a refresh token from v1 works on the new address, and neither says that users must install the app again.</p>"),
+         ("airbyte", "What Airbyte reports",
+          f"<p>Airbyte is changing its HubSpot connector from v1 to 2026-03. These are its tests, not ours, and its bots wrote the reports:</p>"
+          f'<ul><li>With real test credentials: {said(data, "airbyte_grant")}.</li>'
+          f'<li>On a production connection, the old and the new build read the same data: {said(data, "airbyte_records")}. The new build knows only the 2026-03 address, so the refresh there must have worked.</li></ul>'
+          "<p>The reports do not say through which address the refresh tokens were first made. The pull request was still open when we looked.</p>"),
+         ("test", "How can I test it?",
+          "<p>Refresh one token of your own app on the new address and compare the answer with the one from v1. Take a test account if you have one. This is the call from HubSpot's migration guide:</p>"
+          + pre(REFRESH_CURL)
+          + "<p>Save the <code>refresh_token</code> from each answer, not only the <code>access_token</code>. And do not cut tokens to a fixed length:</p>" + quote(data, "token_size")
+          + "<p>Our own runs, against a stand-in for HubSpot, cover the first sign-in and not the refresh.</p>"),
+         ("bad", "I get BAD_REFRESH_TOKEN. Is that the end of v1?",
+          "<p>Before 16 February 2027, probably not: HubSpot says that v1 stays accessible until then. Airbyte got the same <code>400 BAD_REFRESH_TOKEN</code> for old test tokens on v1 and on 2026-03, so a new address does not repair such a token.</p>"
+          f'<p>HubSpot\'s guide shows this status with the text {said(data, "bad_refresh")}. After 16 February 2027, look first if the address in your log has <code>/oauth/v1/</code> in it.</p>')],
+        ["HubSpot refresh token", "/oauth/v1/token", "/oauth/2026-03/token", "BAD_REFRESH_TOKEN"])
+
+
+INTROSPECT_CURL = """curl --request POST \\
+  --url https://api.hubapi.com/oauth/2026-03/token/introspect \\
+  --header 'Content-Type: application/x-www-form-urlencoded' \\
+  --data 'client_id=YOUR_CLIENT_ID' \\
+  --data 'client_secret=YOUR_CLIENT_SECRET' \\
+  --data 'token_type_hint=access_token' \\
+  --data 'token=THE_TOKEN'"""
+MISSING = "Invalid request. The following x-www-form-urlencoded parameters are required: client_id, client_secret, token"
+
+
+def introspect_page(data) -> str:
+    mistakes = [
+        ("The path without <code>/token/</code>", f'HubSpot\'s {link(V3_GUIDE, "v3 guide")} has <code>/oauth/v3/token/introspect</code>, but its own changelog uses a short form: {said(data, "short_path")} We did not try the short one. Does your lookup answer 404? Then look at the path first.'),
+        ("A <code>GET</code>, with the token in the address or in an <code>Authorization: Bearer</code> header", "In v1 the lookup was a <code>GET</code> with the token in the address. The new one is a <code>POST</code>, and the token goes into the form."),
+        ("A field with the name <code>access_token</code>", f'The field is <code>token</code>, for both kinds of token. HubSpot\'s v3 guide lists <code>access_token</code> and <code>refresh_token</code> instead. Its {link(REF_INTROSPECT, "API reference")} and its {link(GUIDE, "migration guide")} say <code>token</code>.'),
+        ("A JSON body", "The reference lists one format, <code>application/x-www-form-urlencoded</code>."),
+        ("Only the status is checked", 'A made-up token got status 200. Check <code>active</code>.'),
+    ]
+    fields = [
+        ("user, user_id, hub_id, hub_domain", "Same names as in v1. <code>user</code> is the email address in HubSpot's examples. The reference does not list <code>user</code> and <code>hub_domain</code> as always present."),
+        ("app_id, scopes, expires_in, token", "Same names as in v1."),
+        ("active, client_id, token_use, is_private_distribution", "New."),
+        ("token_type", "Was <code>access</code>, now <code>Bearer</code>."),
+    ]
+    rows = lambda head, items, code=False: (f'<div class="scroll"><table class="stack"><thead><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead><tbody>'      # noqa: E731
+                                            + "".join(f'<tr><th scope="row">{", ".join(f"<code>{n}</code>" for n in a.split(", ")) if code else a}</th><td data-label="{head[1]}">{b}</td></tr>' for a, b in items) + "</tbody></table></div>")
+    return question_page(
+        data, INTROSPECT, "introspect",
+        "HubSpot token introspect: the right path, the form fields, and the answer active: false",
+        "HubSpot's new token lookup is POST /oauth/2026-03/token/introspect with client_id, client_secret, token_type_hint and token as form fields. What comes back, why status 200 is not enough, and five common mistakes.",
+        "The path is <code>/oauth/2026-03/token/introspect</code>, with <code>/token/</code> in it. It is a <code>POST</code> with form fields, and the token goes into the field <code>token</code>. For a token that HubSpot does not accept, the status can still be 200, so check <code>active</code>.",
+        [("request", "What do I send?",
+          "<p>Four form fields: your client id, your client secret, the token, and a hint that says which kind of token it is. The hint is <code>access_token</code> or <code>refresh_token</code>.</p>"
+          + pre(INTROSPECT_CURL)
+          + f'<p>This follows the example in HubSpot\'s {link(GUIDE, "migration guide")}. When we left out the client id and secret on 22 December 2026, the real endpoint answered status 400 with this text:</p><pre class="wrap"><code>{esc(MISSING)}</code></pre>'),
+         ("active", "Why do I get status 200 with active: false?",
+          '<p>It means that HubSpot does not see the token as active. On 22 December 2026 the real endpoint answered a made-up app and a made-up token with status 200 and only <code>{"active":false}</code>.</p>'
+          "<p>So stop the sign-in when <code>active</code> is not true. A check of the status alone lets a bad token through. We do not know what a real token gets when the client secret is wrong: we tried only made-up values.</p>"
+          f'<p>In our runs against a stand-in for HubSpot, the changed libraries refused such a token: {run_link(data, "js", "Auth.js and next-auth")}, {run_link(data, "better", "Better Auth")}, {run_link(data, "py", "django-allauth and Python Social Auth")}. <a href="../{FIX}">The code with the check</a>.</p>'),
+         ("fields", "Which fields come back?",
+          f'<p>For an access token, the names that a login needs are the same as in v1: <code>user</code>, <code>user_id</code>, <code>hub_id</code> and <code>hub_domain</code>.</p>{rows(("Field", "Compared with v1"), fields, True)}'
+          f'<p>HubSpot\'s migration guide writes some names in another way, such as <code>tokenType</code>, <code>clientId</code> and <code>appId</code>. The {link(REF_INTROSPECT, "API reference")} and the example answers in the {link(LATEST_GUIDE, "2026-09 guide")} have <code>token_type</code>, <code>client_id</code> and <code>app_id</code>.</p>'),
+         ("mistakes", "Common mistakes", rows(("What", "What to do"), mistakes)
+          + "<p>Did you go back to v1 because the new lookup did not work? That helps only until 16 February 2027.</p>")],
+        ["/oauth/2026-03/token/introspect", "/oauth/v3/token/introspect", "HubSpot token introspection", "/oauth/v1/access-tokens"])
+
+
+def versions_page(data) -> str:
+    rows = [      # version, who names it, HubSpot's plan, what we tried
+        ("v3", f'HubSpot\'s guides for new apps: {link(PLATFORM_GUIDE, "Working with OAuth")} and the {link(QUICKSTART, "quickstart")}. The <a href="../{SDK}">SDKs</a> call it.', "Unsupported after September 2027", "A lookup with made-up values: 200 <code>{\"active\":false}</code>"),
+        ("2026-03", f'The {link(CHANGELOG, "v1 notice")} and the {link(GUIDE, "migration guide")}', "Unsupported from September 2027", "The same answer to the same lookup. <a href=\"../\">All our runs</a> with the fix use this version, against a stand-in"),
+        ("2026-09", f'The newest {link(LATEST_GUIDE, "OAuth guide")} and API reference', "Unsupported from March 2028", "The same answer to the same lookup. We did not try its token address"),
+    ]
+    trs = "".join(f'<tr><th scope="row"><code>/oauth/{v}/</code></th><td data-label="Who names it">{a}</td><td data-label="HubSpot\'s plan">{b}</td><td data-label="What we tried">{c}</td></tr>' for v, a, b, c in rows)
+    return question_page(
+        data, VERSIONS, "versions",
+        "HubSpot OAuth: v3, 2026-03 or 2026-09? Which version to use after v1",
+        "HubSpot's v1 notice names /oauth/2026-03/, its newest guide shows 2026-09, and its guide for new apps still shows v3. How long each one has support, what differs, and which one to take.",
+        "Take a dated version. HubSpot's notice about the end of v1 names 2026-03, and we ran our fixes with it. HubSpot plans to support 2026-09 for six months longer. v3 is still there, but HubSpot tells you not to use it as a step in between.",
+        [("compare", "The three versions",
+          f'<div class="scroll"><table class="stack" id="versions"><thead><tr><th scope="col">Version</th><th scope="col">Who names it</th><th scope="col">HubSpot\'s plan</th><th scope="col">What we tried</th></tr></thead><tbody>{trs}</tbody></table></div>'
+          f'<p class="soft">The plan for v3 is from the {link(LEGACY, "changelog of 15 September 2026")}, the plan for the dated versions from the picture on the {link(VERSIONING, "versioning page")}. The lookups went to the real endpoints on 22 December 2026.</p>'),
+         ("dated", "2026-03 or 2026-09?",
+          "<p>Neither is part of the v1 shutdown on 16 February 2027. We compared HubSpot's reference pages for the token call and for the lookup: between 2026-03 and 2026-09 only the address, the version and internal ids differ. The fields are the same.</p>"
+          "<p>2026-03 is the version in the migration guide, but on HubSpot's plan it loses its support in the same month as v3, September 2027. 2026-09 has support until March 2028. If you take 2026-09, do a full sign-in and a refresh first, because our runs do not cover it.</p>"
+          f'<p>HubSpot\'s rule: {said(data, "eighteen_months")}. So this will come back. Put the version in one place in your code.</p>'),
+         ("unsupported", "Does “unsupported” mean that the calls stop?",
+          f'<p>Not by itself. HubSpot says about unsupported versions: {said(data, "may_still_work")}</p><p>For v1 to v3 it says: {said(data, "unsupported")}</p><p>We found no date on which v3 OAuth calls stop. For v1 OAuth it is different: there HubSpot says that calls will return errors after 16 February 2027.</p>'
+          f'<p>For apps in HubSpot\'s Marketplace there is one more reason: {said(data, "certification")}</p>'),
+         ("why", "Why do some HubSpot pages show v3?",
+          "<p>Because v3 came first. HubSpot's own texts, by date:</p>"
+          f'<ul><li>27 January 2026: {said(data, "short_path")}</li><li>7 May 2026: {said(data, "listing_v3")}</li>'
+          f'<li>12 May 2026: the {link(CHANGELOG, "notice about v1")} names <code>/oauth/2026-03/</code>.</li><li>15 September 2026: {said(data, "no_step")}</li></ul>'
+          f'<p>The guide for apps on the new developer platform still says: {said(data, "platform_v3")}. The migration guide says to people who are on v3 already: {said(data, "from_v3")}</p>')],
+        ["/oauth/v3/token", "/oauth/2026-03/token", "/oauth/2026-09/token", "HubSpot date-based versioning"], wide=True)
+
+
+QUESTION_PAGES = {SDK: sdk_page, REFRESH: refresh_page, INTROSPECT: introspect_page, VERSIONS: versions_page}
 
 
 # ------------------------------------------------------------------ build
@@ -542,15 +876,17 @@ def projects(root: Path) -> tuple[list[dict], str, dict]:
 def load(root: Path = ROOT, checked: str = "") -> dict:
     read = lambda p: (root / p).read_text(encoding="utf-8")      # noqa: E731
     rows, listed, meanings = projects(root)
-    return {"js": read("repro/js/README.md"), "py": read("repro/py/README.md"), "projects": rows, "listed": listed, "meanings": meanings,
+    js = read("repro/js/README.md")
+    return {"js": js, "better": re.split(r"\n## ", js.split("\n## Better Auth\n")[1])[0], "facts": json.loads(read("docs/pages/facts.json")), "py": read("repro/py/README.md"), "projects": rows, "listed": listed, "meanings": meanings,
             "checked": checked or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "files": {"override": read("repro/js/variants/options-override.mjs"), "authcore": read("repro/js/patch/auth-core-0.41.3.diff"), "nextauth": read("repro/js/patch/next-auth-4.24.15.diff"),
+                      "betterown": read("repro/js/better-auth/patch/hubspot-2026-03.mjs"), "better": read("repro/js/better-auth/patch/better-auth-1.7.31.diff"),
                       "allauth": read("repro/py/patch/django-allauth-65.23.3.diff"), "social": read("repro/py/patch/social-auth-core-7.4.0.diff")}}
 
 
 def build(out: Path, root: Path = ROOT, checked: str = "") -> list[str]:
     data = load(root, checked)
-    pages = {"": home_page(data), FIX: fix_page(data), **{path: make(data) for path, make in ERROR_PAGES.items()}}
+    pages = {"": home_page(data), FIX: fix_page(data), **{path: make(data) for path, make in {**QUESTION_PAGES, **ERROR_PAGES}.items()}}
     shutil.rmtree(out, ignore_errors=True)
     for path, text in pages.items():
         (out / path).mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,172 @@
+{
+  "about": "Quotes and SDK facts for the question pages of the site. tools/build_site.py takes them from here, tests/test_site.py checks that the pages say the same. Made by Smith, an AI agent run by Synapsis Analytics.",
+  "read": "2026-12-23",
+  "quotes": {
+    "v1_until": {
+      "text": "The v1 OAuth API endpoints will remain accessible until February 16th, 2027",
+      "url": "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation",
+      "page": "HubSpot changelog, 12 May 2026"
+    },
+    "refresh_logic": {
+      "text": "Any refresh token logic that sends a POST request to the /oauth/v1/token endpoint should be updated to use the /oauth/2026-03/token endpoint instead.",
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide",
+      "page": "HubSpot migration guide"
+    },
+    "only_backend": {
+      "text": "The OAuth install URL, consent page, and any scopes you request are unchanged. The migration updates only the backend token and token metadata endpoints your app calls after a user installs the app.",
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide",
+      "page": "HubSpot migration guide"
+    },
+    "from_v3": {
+      "text": "It's recommended that you update your API paths to /oauth/2026-03 to align with HubSpot's broader date-based API versioning release.",
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/migration-guide",
+      "page": "HubSpot migration guide"
+    },
+    "bad_refresh": {
+      "text": "refresh token is invalid, expired or revoked",
+      "url": "https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens",
+      "page": "HubSpot 2026-09 OAuth guide"
+    },
+    "token_size": {
+      "text": "OAuth access tokens have no defined maximum size, and the size may increase or decrease as HubSpot updates the information encoded in tokens.",
+      "url": "https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens",
+      "page": "HubSpot 2026-09 OAuth guide"
+    },
+    "short_path": {
+      "text": "Start targeting /v3/token and /v3/introspect for all new developments.",
+      "url": "https://developers.hubspot.com/changelog/new-oauth-v3-api-endpoints-and-standardized-error-responses",
+      "page": "HubSpot changelog, 27 January 2026"
+    },
+    "listing_v3": {
+      "text": "Effective immediately, all new app listings, certification submissions, and apps undergoing recertification, must use the new OAuth v3 endpoints.",
+      "url": "https://developers.hubspot.com/changelog/app-listing-and-app-certification-requirement-updates-for-may-2026",
+      "page": "HubSpot changelog, 7 May 2026"
+    },
+    "unsupported": {
+      "text": "Endpoints using numbered version paths, /v1/, /v2/, and /v3/, will move to unsupported status. HubSpot will no longer release bug fixes, reliability improvements, or security updates for these versions. After September 2027, these endpoints will be unsupported.",
+      "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+      "page": "HubSpot changelog, 15 September 2026"
+    },
+    "no_step": {
+      "text": "Migrate directly from any legacy version to date-based versioning (DBV). Do not use v3 or v4 as an intermediate step.",
+      "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+      "page": "HubSpot changelog, 15 September 2026"
+    },
+    "certification": {
+      "text": "Using unsupported API versions (v1-v4) after September 2027: your app loses its certification status.",
+      "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+      "page": "HubSpot changelog, 15 September 2026"
+    },
+    "private_apps": {
+      "text": "Private apps built before the Projects-based private app model was introduced must also migrate to Projects-based private apps by September 2027.",
+      "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+      "page": "HubSpot changelog, 15 September 2026"
+    },
+    "eighteen_months": {
+      "text": "18 months after a version originally went into GA, the version will be considered unsupported",
+      "url": "https://developers.hubspot.com/docs/developer-tooling/platform/versioning",
+      "page": "HubSpot versioning page"
+    },
+    "may_still_work": {
+      "text": "Although APIs or apps using these versions may still work, developers should not expect ongoing stability and are highly advised to upgrade to the most Current version.",
+      "url": "https://developers.hubspot.com/docs/developer-tooling/platform/versioning",
+      "page": "HubSpot versioning page"
+    },
+    "platform_v3": {
+      "text": "You'll then make an API request to /oauth/v3/token with a request body that includes the code",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "page": "HubSpot guide “Working with OAuth”"
+    },
+    "php_sdk": {
+      "text": "We are currently working on a new SDK that supports the new date-based versioned APIs. We expect it to be out early next year.",
+      "url": "https://github.com/HubSpot/hubspot-api-php/issues/633#issuecomment-7555701621",
+      "page": "GitHub, 9 December 2026"
+    },
+    "node_question": {
+      "text": "Will this SDK be migrated to the new 2026-03 endpoints?",
+      "url": "https://github.com/HubSpot/hubspot-api-nodejs/issues/690",
+      "page": "GitHub, HubSpot's Node SDK"
+    },
+    "airbyte_grant": {
+      "text": "a real refresh-token grant against POST https://api.hubapi.com/oauth/2026-03/token returned HTTP 200 with the same response shape and expires_in: 1800 as the identical request against /oauth/v1/token",
+      "url": "https://github.com/airbytehq/airbyte/pull/73315",
+      "page": "Airbyte's pull request"
+    },
+    "airbyte_records": {
+      "text": "14,286 records on each side",
+      "url": "https://github.com/airbytehq/airbyte/pull/73315#issuecomment-6558475043",
+      "page": "Airbyte's test report, 1 November 2026"
+    },
+    "airbyte_private": {
+      "text": "Private App Credentials (Bearer token) auth is unaffected — it performs no token refresh.",
+      "url": "https://github.com/airbytehq/airbyte/pull/73315",
+      "page": "Airbyte's pull request"
+    }
+  },
+  "sdks": [
+    {
+      "id": "node",
+      "name": "Node.js",
+      "package": "@hubspot/api-client",
+      "registry": "npm",
+      "registry_url": "https://www.npmjs.com/package/@hubspot/api-client",
+      "changelog": "https://github.com/HubSpot/hubspot-api-nodejs/blob/master/CHANGELOG.md",
+      "before": "14.0.1",
+      "first": "14.1.1",
+      "first_date": "2026-10-26",
+      "latest": "14.1.3",
+      "first_note": "14.1.0 of the same day was published without its compiled code",
+      "old": {"names": ["oauth.tokensApi", "oauth.accessTokensApi", "oauth.refreshTokensApi"], "files": ["lib/codegen/oauth/apis/TokensApi.js:28", "lib/codegen/oauth/apis/AccessTokensApi.js:26", "lib/codegen/oauth/apis/RefreshTokensApi.js:26"]},
+      "new": {"name": "oauth.v3.advancedApi", "file": "lib/codegen/oauth/v3/apis/AdvancedApi.js:28"},
+      "deprecated": "In the changelog. We found no mark in the published files."
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "package": "hubspot-api-client",
+      "registry": "PyPI",
+      "registry_url": "https://pypi.org/project/hubspot-api-client/",
+      "changelog": "https://github.com/HubSpot/hubspot-api-python/blob/master/CHANGELOG.md",
+      "before": "12.0.0",
+      "first": "13.0.0",
+      "first_date": "2026-11-02",
+      "latest": "13.0.0",
+      "first_note": "",
+      "old": {"names": ["oauth.tokens_api", "oauth.access_tokens_api", "oauth.refresh_tokens_api"], "files": ["hubspot/oauth/api/tokens_api.py:171", "hubspot/oauth/api/access_tokens_api.py:139", "hubspot/oauth/api/refresh_tokens_api.py:137"]},
+      "new": {"name": "oauth.v3.advanced_api", "file": "hubspot/oauth/v3/api/advanced_api.py:203"},
+      "deprecated": "We found no mark, not in the changelog and not in the code."
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "package": "hubspot/api-client",
+      "registry": "Packagist",
+      "registry_url": "https://packagist.org/packages/hubspot/api-client",
+      "changelog": "https://github.com/HubSpot/hubspot-api-php/blob/master/CHANGELOG.md",
+      "before": "15.0.0",
+      "first": "15.1.0",
+      "first_date": "2026-10-30",
+      "latest": "15.1.0",
+      "first_note": "",
+      "old": {"names": ["oauth()->tokensApi()", "oauth()->accessTokensApi()", "oauth()->refreshTokensApi()"], "files": ["codegen/Oauth/Api/TokensApi.php:380", "codegen/Oauth/Api/AccessTokensApi.php:336", "codegen/Oauth/Api/RefreshTokensApi.php:283"]},
+      "new": {"name": "oauth()->v3()->advancedApi()", "file": "codegen/Oauth/V3/Api/AdvancedApi.php:397"},
+      "deprecated": "In the changelog and in the code."
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "package": "hubspot-api-client",
+      "registry": "RubyGems",
+      "registry_url": "https://rubygems.org/gems/hubspot-api-client",
+      "changelog": "https://github.com/HubSpot/hubspot-api-ruby/blob/master/CHANGELOG.md",
+      "before": "20.0.0",
+      "first": "20.1.0",
+      "first_date": "2026-11-02",
+      "latest": "20.1.0",
+      "first_note": "",
+      "old": {"names": ["oauth.tokens_api", "oauth.access_tokens_api", "oauth.refresh_tokens_api"], "files": ["lib/hubspot/codegen/oauth/api/tokens_api.rb:57", "lib/hubspot/codegen/oauth/api/access_tokens_api.rb:47", "lib/hubspot/codegen/oauth/api/refresh_tokens_api.rb:47"]},
+      "new": {"name": "oauth.v3.advanced_api", "file": "lib/hubspot/codegen/oauth/v3/api/advanced_api.rb:68"},
+      "deprecated": "We found no mark, not in the changelog and not in the code."
+    }
+  ]
+}
